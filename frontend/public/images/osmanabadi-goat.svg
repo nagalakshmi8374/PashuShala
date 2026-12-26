@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Osmanabadi goat illustration">
+  <defs>
+    <linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3f1df"/><stop offset="100%" stop-color="#fff8e1"/></linearGradient>
+    <linearGradient id="gfield" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3f7d3a"/><stop offset="100%" stop-color="#14532d"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#gsky)"/>
+  <circle cx="155" cy="110" r="48" fill="#f4b942" opacity="0.5"/>
+  <path d="M0 375 Q240 330 500 365 T800 345 L800 600 L0 600 Z" fill="url(#gfield)"/>
+  <g transform="translate(230,220)">
+    <ellipse cx="170" cy="215" rx="135" ry="15" fill="#0d3a1e" opacity="0.32"/>
+    <rect x="85" y="138" width="18" height="78" rx="8" fill="#17251c"/>
+    <rect x="118" y="142" width="16" height="72" rx="8" fill="#2a362e"/>
+    <rect x="215" y="138" width="18" height="78" rx="8" fill="#17251c"/>
+    <rect x="245" y="142" width="16" height="72" rx="8" fill="#2a362e"/>
+    <path d="M75 110 Q110 72 195 75 Q260 78 272 118 Q272 158 188 160 Q95 160 75 130 Z" fill="#1e2722"/>
+    <path d="M98 110 L58 64 L82 48 L128 88 Z" fill="#1e2722"/>
+    <ellipse cx="56" cy="60" rx="34" ry="22" fill="#27322b" transform="rotate(-15 56 60)"/>
+    <path d="M68 38 Q95 10 112 22" stroke="#4b5563" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="78" cy="64" rx="19" ry="7" fill="#17251c" transform="rotate(42 78 64)"/>
+    <circle cx="52" cy="54" r="4" fill="#f4b942"/>
+    <path d="M268 100 L286 78" stroke="#1e2722" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <rect x="28" y="28" width="230" height="40" rx="20" fill="#14532d" opacity="0.88"/>
+  <text x="143" y="53" text-anchor="middle" fill="#fffdf5" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Osmanabadi Goat</text>
+  <text x="772" y="572" text-anchor="end" fill="#fffdf5" opacity="0.8" font-family="Inter,system-ui,sans-serif" font-size="13">FarmConnect Illustration</text>
+</svg>

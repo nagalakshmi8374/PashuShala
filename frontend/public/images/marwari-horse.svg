@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Marwari farm horse illustration">
+  <defs>
+    <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e3efe0"/><stop offset="100%" stop-color="#fef3c7"/></linearGradient>
+    <linearGradient id="hfield" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4d8b46"/><stop offset="100%" stop-color="#14532d"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#hsky)"/>
+  <circle cx="640" cy="110" r="54" fill="#f4b942" opacity="0.5"/>
+  <path d="M0 375 Q220 335 480 360 T800 340 L800 600 L0 600 Z" fill="url(#hfield)"/>
+  <rect x="0" y="348" width="800" height="10" fill="#8b5e3c" opacity="0.65"/>
+  <g transform="translate(195,155)">
+    <ellipse cx="205" cy="282" rx="165" ry="16" fill="#0d3a1e" opacity="0.3"/>
+    <rect x="122" y="185" width="20" height="98" rx="9" fill="#5c351e"/>
+    <rect x="158" y="190" width="18" height="90" rx="8" fill="#7c4727"/>
+    <rect x="275" y="185" width="20" height="98" rx="9" fill="#5c351e"/>
+    <rect x="308" y="190" width="18" height="90" rx="8" fill="#7c4727"/>
+    <path d="M108 150 Q145 104 250 108 Q325 112 342 156 Q332 198 228 202 Q132 200 108 168 Z" fill="#8b4f2b"/>
+    <path d="M135 130 L88 46 L128 32 L180 112 Z" fill="#8b4f2b"/>
+    <ellipse cx="78" cy="48" rx="40" ry="22" fill="#7c4727" transform="rotate(-22 78 48)"/>
+    <path d="M98 26 Q104 2 114 22" stroke="#5c351e" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M110 30 Q124 8 128 34" stroke="#2c1608" stroke-width="10" fill="none"/>
+    <path d="M338 134 Q375 168 364 238" stroke="#2c1608" stroke-width="14" fill="none" stroke-linecap="round"/>
+  </g>
+  <rect x="28" y="28" width="220" height="40" rx="20" fill="#14532d" opacity="0.88"/>
+  <text x="138" y="53" text-anchor="middle" fill="#fffdf5" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="600">Marwari Horse</text>
+  <text x="772" y="572" text-anchor="end" fill="#fffdf5" opacity="0.8" font-family="Inter,system-ui,sans-serif" font-size="13">FarmConnect Illustration</text>
+</svg>
