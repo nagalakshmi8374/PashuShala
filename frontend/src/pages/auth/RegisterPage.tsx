@@ -43,13 +43,9 @@ export const RegisterPage: React.FC = () => {
         terms_accepted: terms,
         privacy_accepted: privacy,
       })
-      const { token, user, active_role, dev_otp } = res.data.data
+      const { token, user, active_role } = res.data.data
       setSession(token, user, active_role)
-      toast.success(
-        dev_otp
-          ? `Account created! (Dev mock OTP: ${dev_otp})`
-          : 'Account created! Welcome to FarmConnect.'
-      )
+      toast.success('Account created! Welcome to FarmConnect.')
       navigate(active_role === 'seller' ? '/seller' : '/buyer')
     } catch (err) {
       setError(getApiError(err))
@@ -159,7 +155,7 @@ export const RegisterPage: React.FC = () => {
           <div className="space-y-2 pt-2">
             <label className="flex items-start gap-2.5 text-xs text-ink cursor-pointer">
               <input type="checkbox" required checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 h-4 w-4 accent-forest" />
-              <span>I accept the <Link to="/terms" className="font-semibold text-forest underline">Terms & Conditions</Link> and understand the 10% platform commission on eligible sales.</span>
+              <span>I accept the <Link to="/terms" className="font-semibold text-forest underline">Terms & Conditions</Link>.</span>
             </label>
             <label className="flex items-start gap-2.5 text-xs text-ink cursor-pointer">
               <input type="checkbox" required checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} className="mt-0.5 h-4 w-4 accent-forest" />

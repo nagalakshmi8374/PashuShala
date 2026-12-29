@@ -114,7 +114,7 @@ def seed_database():
     # 2. Platform Settings
     default_settings = [
         ("platform_name", "FarmConnect", "string", "Display name of the marketplace", True),
-        ("commission_rate", "0.10", "number", "Fixed marketplace commission rate (10%)", True),
+        ("commission_rate", "0.00", "number", "Marketplace commission rate (0%)", True),
         ("cancellation_fee_inr", "500.00", "number", "Configurable cancellation fee (INR)", True),
         ("listing_expiry_days", "90", "number", "Default days before listing expires", False),
         ("purchase_request_expiry_days", "7", "number", "Default days before purchase request expires", False),
@@ -370,8 +370,8 @@ def seed_database():
             approved_by_id=admin.id, impressions_count=74, clicks_count=11,
         ))
 
-        # 8. Demo Scenario 1: Completed ₹50,000 Gir Cow Order (₹5,000 commission, ₹45,000 seller share)
-        split_50k = calculate_commission_split(Decimal("50000.00"))
+        # 8. Demo Scenario 1: Completed ₹50,000 Gir Cow Order (0% commission, ₹50,000 seller share)
+        split_50k = calculate_commission_split(Decimal("50000.00"), Decimal("0.0000"))
         done_order = Order(
             order_number="FC-DEMO-GIR50K",
             buyer_id=buyer.id,
@@ -421,14 +421,14 @@ def seed_database():
         db.session.add(Commission(
             order_id=done_order.id, payment_id=demo_pay.id, seller_id=seller.id,
             category_id=cats["cows"].id, eligible_sale_amount=Decimal("50000.00"),
-            commission_rate=Decimal("0.1000"), gross_commission=Decimal("5000.00"),
-            net_commission=Decimal("5000.00"), seller_allocation=Decimal("45000.00"),
+            commission_rate=Decimal("0.0000"), gross_commission=Decimal("0.00"),
+            net_commission=Decimal("0.00"), seller_allocation=Decimal("50000.00"),
             status="recognized", is_mock=True, effective_at=_utcnow() - timedelta(days=2),
         ))
         db.session.add(Settlement(
             order_id=done_order.id, payment_id=demo_pay.id, seller_id=seller.id,
             provider="mock", provider_transfer_ref="MOCKSETT_DEMO50K",
-            gross_seller_share=Decimal("45000.00"), net_payable=Decimal("45000.00"),
+            gross_seller_share=Decimal("50000.00"), net_payable=Decimal("50000.00"),
             status="settled", notes="Demo mock settlement completed", is_mock=True,
             settled_at=_utcnow() - timedelta(days=1),
         ))
@@ -496,13 +496,13 @@ def seed_database():
         ))
         db.session.add(Notification(
             user_id=seller.id, type="settlement_updated", title="Demo settlement completed",
-            message="₹45,000 settled for order FC-DEMO-GIR50K (₹5,000 platform commission recorded).",
+            message="₹50,000 settled for order FC-DEMO-GIR50K.",
             link="/seller/settlements",
         ))
         db.session.add(AuditLog(
             actor_id=admin.id, actor_role="admin", action="seed_initialized",
             resource_type="system", resource_id="demo_env",
-            new_value={"commission_rate": "0.10", "demo_order": "FC-DEMO-GIR50K"},
+            new_value={"commission_rate": "0.00", "demo_order": "FC-DEMO-GIR50K"},
             reason="Development demonstration seed initialized",
         ))
 

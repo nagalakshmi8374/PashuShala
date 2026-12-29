@@ -32,12 +32,12 @@ def public_config():
         "platform_name": settings.get("platform_name", "FarmConnect"),
         "tagline": "Connecting Farmers. Empowering Rural Trade.",
         "currency": "INR",
-        "commission_rate": settings.get("commission_rate", current_app.config.get("DEFAULT_COMMISSION_RATE", "0.10")),
+        "commission_rate": settings.get("commission_rate", current_app.config.get("DEFAULT_COMMISSION_RATE", "0.00")),
         "cancellation_fee_inr": settings.get("cancellation_fee_inr", current_app.config.get("DEFAULT_CANCELLATION_FEE_INR", "500.00")),
         "payment_mode": current_app.config.get("PAYMENT_MODE", "mock"),
-        "otp_provider": current_app.config.get("OTP_PROVIDER", "mock"),
+        "otp_provider": current_app.config.get("OTP_PROVIDER", "msg91"),
         "is_mock_payment": current_app.config.get("PAYMENT_MODE", "mock") == "mock",
-        "is_mock_otp": current_app.config.get("OTP_PROVIDER", "mock") == "mock",
+        "is_mock_otp": current_app.config.get("OTP_PROVIDER", "msg91") == "mock",
         "supported_regions": ["Andhra Pradesh", "Telangana", "Karnataka", "Tamil Nadu", "Maharashtra", "Gujarat", "Punjab", "Rajasthan"],
         "contact_email": settings.get("contact_email", "support@farmconnect.in"),
         "contact_phone": settings.get("contact_phone", "+91-40-0000-0000"),
@@ -52,8 +52,8 @@ def public_stats():
     return success_response({
         "active_listings": active_listings,
         "registered_members": total_farmers,
-        "commission_percent": 10,
-        "seller_share_percent": 90,
+        "commission_percent": 0,
+        "seller_share_percent": 100,
         "note": "Counts reflect actual records in the database.",
     })
 

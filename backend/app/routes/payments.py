@@ -101,7 +101,7 @@ def create_payment_order():
             "eligible_animal_price": str(order.eligible_amount),
             "delivery_fee": str(order.delivery_fee),
             "buyer_total": str(order.total_amount),
-            "commission_rate": "10%",
+            "commission_rate": f"{int(order.commission_rate * 100)}%",
             "platform_commission": str(order.commission_amount),
             "seller_allocation": str(order.seller_allocation),
         },
@@ -167,7 +167,7 @@ def verify_payment():
             "order": order.to_dict(include_details=True),
             "commission": comm.to_dict() if comm else None,
             "settlement": sett.to_dict() if sett else None,
-        }, message="Payment verified! 10% commission and 90% seller allocation recorded.")
+        }, message="Payment verified successfully.")
 
     # Failed / Cancelled / Timeout — NEVER recognize commission or mark sold!
     payment.status = status
@@ -194,7 +194,7 @@ def verify_payment():
     return success_response({
         "payment": payment.to_dict(),
         "order": order.to_dict(include_details=True) if order else None,
-    }, message="Payment could not be confirmed. No commission was charged.", status_code=200)
+    }, message="Payment could not be confirmed.", status_code=200)
 
 
 @payments_bp.post("/webhook")

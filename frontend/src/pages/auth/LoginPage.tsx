@@ -22,7 +22,6 @@ export const LoginPage: React.FC = () => {
   const [mobile, setMobile] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
-  const [devOtpHint, setDevOtpHint] = useState<string | null>(null)
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -56,10 +55,9 @@ export const LoginPage: React.FC = () => {
     setError('')
     setLoading(true)
     try {
-      const res = await api.post('/auth/request-otp', { mobile, purpose: 'login' })
+      await api.post('/auth/request-otp', { mobile, purpose: 'login' })
       setOtpSent(true)
-      setDevOtpHint(res.data.data?.dev_otp || null)
-      toast.success('OTP sent! (Mock dev mode)')
+      toast.success('OTP sent to your registered mobile number.')
     } catch (err) {
       setError(getApiError(err))
     } finally {
@@ -189,7 +187,7 @@ export const LoginPage: React.FC = () => {
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div>
-                <label htmlFor="otp-mobile" className="fc-label">Indian Mobile Number</label>
+                <label htmlFor="otp-mobile" className="fc-label">Registered Mobile Number</label>
                 <div className="flex gap-2">
                   <input
                     id="otp-mobile"
@@ -207,12 +205,6 @@ export const LoginPage: React.FC = () => {
                   </button>
                 </div>
               </div>
-
-              {devOtpHint && (
-                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
-                  <strong>DEVELOPMENT MOCK OTP:</strong> Your test code is <code className="font-mono font-bold text-sm">{devOtpHint}</code>
-                </div>
-              )}
 
               {otpSent && (
                 <div>

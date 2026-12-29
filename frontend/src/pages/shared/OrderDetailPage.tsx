@@ -75,7 +75,7 @@ export const OrderDetailPage: React.FC<{ role: 'buyer' | 'seller' | 'admin' }> =
         method: 'mock_upi',
       })
       if (outcome === 'success') {
-        toast.success('Mock payment verified! 10% commission and 90% seller share recorded.')
+        toast.success('Mock payment verified! Order paid and seller share recorded.')
       } else {
         toast.error(res.data.message || `Simulated payment ${outcome}.`)
       }
@@ -300,7 +300,7 @@ export const OrderDetailPage: React.FC<{ role: 'buyer' | 'seller' | 'admin' }> =
         {/* Financial Breakdown */}
         <div className="lg:col-span-4 space-y-4">
           <div className="fc-card p-5 space-y-3">
-            <h3 className="font-bold text-ink">Payment & Commission Summary</h3>
+            <h3 className="font-bold text-ink">Payment Summary</h3>
             <CommissionPreviewCard price={order.eligible_amount} deliveryFee={order.delivery_fee} />
             <div className="text-xs space-y-1.5 pt-2 border-t border-gray-100">
               <div className="flex justify-between"><span className="text-muted">Buyer Total Payable</span><strong className="text-ink">{formatINR(order.total_amount)}</strong></div>
@@ -337,7 +337,7 @@ export const OrderDetailPage: React.FC<{ role: 'buyer' | 'seller' | 'admin' }> =
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <div>
               <strong>DEVELOPMENT / TEST PAYMENT MODE</strong>
-              <p className="mt-0.5">No real money is charged. Simulate a gateway outcome to test commission splitting (10% / 90%), failure recovery, or cancellation.</p>
+              <p className="mt-0.5">No real money is charged. Simulate a gateway outcome to test payment confirmation, failure recovery, or cancellation.</p>
             </div>
           </div>
           <div className="rounded-xl bg-gray-50 p-4 text-sm space-y-1">

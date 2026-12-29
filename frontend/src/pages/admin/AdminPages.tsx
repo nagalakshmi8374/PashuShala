@@ -67,11 +67,11 @@ export const AdminOverviewPage: React.FC = () => {
         <StatCard label="Total Users" value={m.total_users} subtitle={`${m.total_buyers} buyers · ${m.total_sellers} sellers · ${m.dual_role_users} dual`} icon={<Users className="h-5 w-5" />} />
         <StatCard label="Active Listings" value={m.active_listings} subtitle={`${m.pending_listing_approvals} pending approval`} accent="amber" icon={<Package className="h-5 w-5" />} />
         <StatCard label="Total Orders" value={m.total_orders} subtitle={`${m.completed_orders} completed · ${m.payment_success_rate}% pay ok`} accent="blue" icon={<ShoppingBag className="h-5 w-5" />} />
-        <StatCard label="Gross Commission (10%)" value={formatINR(m.gross_commission)} subtitle={`GTV: ${formatINR(m.gross_transaction_value)}`} accent="green" icon={<BadgePercent className="h-5 w-5" />} />
+        <StatCard label="Gross Transaction Value" value={formatINR(m.gross_transaction_value)} accent="green" icon={<BadgePercent className="h-5 w-5" />} />
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard label="Seller Payable (90%)" value={formatINR(m.seller_payable)} accent="green" icon={<Wallet className="h-5 w-5" />} />
+        <StatCard label="Seller Payable" value={formatINR(m.seller_payable)} accent="green" icon={<Wallet className="h-5 w-5" />} />
         <StatCard label="Pending Settlements" value={formatINR(m.pending_settlements)} accent="amber" />
         <StatCard label="Pending Verifications" value={m.pending_seller_verifications} accent="earth" />
         <StatCard label="Open Complaints / Fraud" value={`${m.open_complaints} / ${m.open_fraud_reports}`} accent="amber" icon={<AlertTriangle className="h-5 w-5" />} />
@@ -79,7 +79,7 @@ export const AdminOverviewPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 fc-card p-6 space-y-4">
-          <h2 className="font-bold text-ink">Gross Transaction Value & Commission (INR)</h2>
+          <h2 className="font-bold text-ink">Gross Transaction Value (INR)</h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.charts.revenue_series}>
@@ -88,7 +88,6 @@ export const AdminOverviewPage: React.FC = () => {
                 <YAxis />
                 <Tooltip />
                 <Bar dataKey="gtv" name="GTV (₹)" fill="#14532D" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="commission" name="Commission (₹)" fill="#F4B942" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -368,8 +367,7 @@ export const AdminOrdersPage: React.FC = () => {
               <th className="px-4 py-3 font-semibold">Order</th>
               <th className="px-4 py-3 font-semibold">Buyer / Seller</th>
               <th className="px-4 py-3 font-semibold">Sale Price</th>
-              <th className="px-4 py-3 font-semibold">10% Comm.</th>
-              <th className="px-4 py-3 font-semibold">Seller 90%</th>
+              <th className="px-4 py-3 font-semibold">Seller Share</th>
               <th className="px-4 py-3 font-semibold">Status</th>
               <th className="px-4 py-3 font-semibold text-right">View</th>
             </tr>
@@ -380,8 +378,7 @@ export const AdminOrdersPage: React.FC = () => {
                 <td data-label="Order" className="px-4 py-3 font-mono text-xs font-bold">{o.order_number}</td>
                 <td data-label="Parties" className="px-4 py-3 text-xs"><strong>{o.buyer_name}</strong><br /><span className="text-muted">→ {o.seller_name}</span></td>
                 <td data-label="Sale Price" className="px-4 py-3 font-semibold">{formatINR(o.eligible_amount)}</td>
-                <td data-label="10% Comm." className="px-4 py-3 font-bold text-earth">{formatINR(o.commission_amount)}</td>
-                <td data-label="Seller 90%" className="px-4 py-3 font-bold text-forest">{formatINR(o.seller_allocation)}</td>
+                <td data-label="Seller Share" className="px-4 py-3 font-bold text-forest">{formatINR(o.seller_allocation)}</td>
                 <td data-label="Status" className="px-4 py-3"><StatusBadge status={o.status} /></td>
                 <td data-label="View" className="px-4 py-3 text-right"><Link to={`/admin/orders/${o.id}`} className="text-xs font-bold text-forest hover:underline">Open →</Link></td>
               </tr>
@@ -567,7 +564,7 @@ export const AdminRefundsPage: React.FC = () => {
         <div key={r.id} className="fc-card p-5 flex flex-wrap justify-between items-center gap-4">
           <div>
             <p className="font-bold text-ink">{r.order_number} · {formatINR(r.amount)} ({r.refund_type})</p>
-            <p className="text-xs text-muted">{r.reason} · Comm. reversal: {formatINR(r.commission_reversal)}</p>
+            <p className="text-xs text-muted">{r.reason}</p>
           </div>
           <div className="flex items-center gap-2">
             <StatusBadge status={r.status} />
@@ -774,8 +771,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
 
 export const AdminReportsPage: React.FC = () => {
   const reports = [
-    { type: 'orders', label: 'Orders & Commission Report (CSV)' },
-    { type: 'commissions', label: 'Commission Ledger (CSV)' },
+    { type: 'orders', label: 'Orders Report (CSV)' },
     { type: 'settlements', label: 'Seller Settlements (CSV)' },
     { type: 'listings', label: 'Listings Catalog (CSV)' },
     { type: 'users', label: 'Users & Roles (CSV)' },

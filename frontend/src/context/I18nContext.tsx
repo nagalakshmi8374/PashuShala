@@ -27,8 +27,6 @@ const DICT: Record<Lang, Record<string, string>> = {
     'common.loading': 'Loading...',
     'common.noResults': 'No results found',
     'common.devMode': 'DEVELOPMENT / TEST PAYMENT MODE',
-    'commission.label': 'FarmConnect Commission (10%)',
-    'commission.sellerShare': 'Estimated Seller Share (90%)',
   },
   te: {
     'nav.home': 'హోమ్',

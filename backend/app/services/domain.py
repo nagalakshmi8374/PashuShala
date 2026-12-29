@@ -44,7 +44,7 @@ def get_setting(key: str, default: str = "") -> str:
 
 
 def get_commission_rate() -> Decimal:
-    raw = get_setting("commission_rate", current_app.config.get("DEFAULT_COMMISSION_RATE", "0.10"))
+    raw = get_setting("commission_rate", current_app.config.get("DEFAULT_COMMISSION_RATE", "0.00"))
     return to_rate(raw)
 
 
@@ -486,7 +486,7 @@ def finalize_successful_payment(payment: Payment, provider_payment_id: str | Non
         order.seller_id,
         "payment_success",
         "Order paid — Prepare handover",
-        f"Buyer paid ₹{payment.amount} for order {order.order_number}. Your estimated share: ₹{order.seller_allocation} (after 10% commission of ₹{order.commission_amount}).",
+        f"Buyer paid ₹{payment.amount} for order {order.order_number}. Your allocation: ₹{order.seller_allocation}.",
         link=f"/seller/orders/{order.id}",
         send_email=True,
     )

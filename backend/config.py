@@ -2,7 +2,8 @@ import os
 from datetime import timedelta
 from dotenv import load_dotenv
 
-load_dotenv()
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 
 def _parse_bool(val: str | None, default: bool = False) -> bool:
@@ -15,9 +16,6 @@ def _parse_origins(val: str | None) -> list[str]:
     if not val:
         return ["http://localhost:5173", "http://127.0.0.1:5173"]
     return [o.strip() for o in val.split(",") if o.strip()]
-
-
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 
 class BaseConfig:
@@ -48,8 +46,12 @@ class BaseConfig:
     SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "Lax")
 
     # External Providers
-    OTP_PROVIDER = os.getenv("OTP_PROVIDER", "mock")
+    OTP_PROVIDER = os.getenv("OTP_PROVIDER", "msg91")
     OTP_PROVIDER_KEY = os.getenv("OTP_PROVIDER_KEY", "")
+    MSG91_AUTH_KEY = os.getenv("MSG91_AUTH_KEY", "") or os.getenv("OTP_PROVIDER_KEY", "")
+    MSG91_TEMPLATE_ID = os.getenv("MSG91_TEMPLATE_ID", "")
+    MSG91_SENDER_ID = os.getenv("MSG91_SENDER_ID", "")
+    MSG91_OTP_URL = os.getenv("MSG91_OTP_URL", "https://control.msg91.com/api/v5/otp")
     OTP_EXPIRY_MINUTES = int(os.getenv("OTP_EXPIRY_MINUTES", "10"))
     OTP_MAX_ATTEMPTS = int(os.getenv("OTP_MAX_ATTEMPTS", "5"))
 
@@ -71,7 +73,7 @@ class BaseConfig:
     UPLOAD_FOLDER = os.path.join(BASE_DIR, os.getenv("UPLOAD_FOLDER", "uploads"))
     MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH_MB", "10")) * 1024 * 1024
 
-    DEFAULT_COMMISSION_RATE = os.getenv("DEFAULT_COMMISSION_RATE", "0.10")
+    DEFAULT_COMMISSION_RATE = os.getenv("DEFAULT_COMMISSION_RATE", "0.00")
     DEFAULT_CANCELLATION_FEE_INR = os.getenv("DEFAULT_CANCELLATION_FEE_INR", "500.00")
     ALLOW_DEV_SEED = _parse_bool(os.getenv("ALLOW_DEV_SEED"), True)
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
@@ -117,6 +119,9 @@ class ProductionConfig(BaseConfig):
             errors.append("PAYMENT_MODE/PAYMENT_PROVIDER cannot be 'mock' in production.")
         if cls.OTP_PROVIDER.lower() == "mock":
             errors.append("OTP_PROVIDER cannot be 'mock' in production.")
+        elif cls.OTP_PROVIDER.lower() == "msg91":
+            if not cls.MSG91_AUTH_KEY or not cls.MSG91_TEMPLATE_ID:
+                errors.append("MSG91_AUTH_KEY and MSG91_TEMPLATE_ID are required in production.")
         if not cls.PAYMENT_CLIENT_ID or not cls.PAYMENT_CLIENT_SECRET or not cls.PAYMENT_WEBHOOK_SECRET:
             errors.append("Payment provider credentials and webhook secret are required in production.")
         if errors:
