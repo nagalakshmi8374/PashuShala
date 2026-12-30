@@ -1,9 +1,12 @@
 import json
 import logging
+import smtplib
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
 from decimal import Decimal
+from email.message import EmailMessage
 from flask import current_app
 from app.providers.base import (
     BaseOTPProvider,
@@ -107,6 +110,58 @@ class MockEmailProvider(BaseEmailProvider):
     def send_email(self, to_email: str, subject: str, body: str) -> dict:
         logger.info("[MOCK EMAIL] to=%s subject=%s", to_email, subject)
         return {"provider": self.name, "is_mock": True, "delivered": True, "reference": make_ref("MOCKMAIL")}
+
+
+class SMTPEmailProvider(BaseEmailProvider):
+    """Live SMTP email provider for sending email verification codes and notifications."""
+    name = "smtp"
+
+    def send_email(self, to_email: str, subject: str, body: str) -> dict:
+        host = (current_app.config.get("SMTP_HOST") or "").strip()
+        port = int(current_app.config.get("SMTP_PORT") or 587)
+        username = (current_app.config.get("SMTP_USERNAME") or "").strip()
+        password = current_app.config.get("SMTP_PASSWORD") or ""
+        use_tls = bool(current_app.config.get("SMTP_USE_TLS", True))
+        use_ssl = bool(current_app.config.get("SMTP_USE_SSL", False))
+        from_addr = (current_app.config.get("EMAIL_FROM") or username).strip()
+
+        if not host or not username or not password:
+            raise RuntimeError(
+                "SMTP email is not configured. Set SMTP_HOST, SMTP_USERNAME, and SMTP_PASSWORD in backend/.env."
+            )
+        if not from_addr or from_addr.endswith(".local"):
+            from_addr = username
+
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = from_addr
+        msg["To"] = to_email
+        msg.set_content(body)
+
+        try:
+            if use_ssl or port == 465:
+                context = ssl.create_default_context()
+                with smtplib.SMTP_SSL(host, port, timeout=15, context=context) as server:
+                    server.login(username, password)
+                    server.send_message(msg)
+            else:
+                with smtplib.SMTP(host, port, timeout=15) as server:
+                    server.ehlo()
+                    if use_tls:
+                        context = ssl.create_default_context()
+                        server.starttls(context=context)
+                        server.ehlo()
+                    server.login(username, password)
+                    server.send_message(msg)
+        except smtplib.SMTPAuthenticationError as exc:
+            logger.error("SMTP authentication failed for host=%s user=%s", host, username)
+            raise RuntimeError("SMTP authentication failed. Check SMTP_USERNAME and SMTP_PASSWORD (use an App Password for Gmail).") from exc
+        except Exception as exc:
+            logger.error("SMTP email delivery failed for host=%s: %s", host, exc)
+            raise RuntimeError("Failed to send verification email via SMTP server.") from exc
+
+        logger.info("[SMTP EMAIL] Sent email subject='%s' to %s", subject, to_email)
+        return {"provider": self.name, "is_mock": False, "delivered": True, "reference": make_ref("SMTPMAIL")}
 
 
 class MockSMSProvider(BaseSMSProvider):
@@ -325,10 +380,14 @@ def get_otp_provider() -> BaseOTPProvider:
 
 
 def get_email_provider() -> BaseEmailProvider:
-    name = current_app.config.get("EMAIL_PROVIDER", "mock").lower()
+    name = current_app.config.get("EMAIL_PROVIDER", "smtp").lower()
+    if name == "smtp":
+        return SMTPEmailProvider()
     if name == "mock":
+        if current_app.config.get("APP_ENV") == "production":
+            raise RuntimeError("Mock email provider is strictly forbidden in production.")
         return MockEmailProvider()
-    raise RuntimeError(f"Email provider '{name}' is not configured with live credentials.")
+    raise RuntimeError(f"Email provider '{name}' is not supported. Use 'smtp'.")
 
 
 def get_sms_provider() -> BaseSMSProvider:

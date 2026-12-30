@@ -3,7 +3,7 @@ import secrets
 from datetime import timedelta, timezone
 from flask import Blueprint, current_app, g, make_response, request
 from app.extensions import db
-from app.models import NotificationPreference, OTPRequest, PasswordResetToken, Role, Session, User, UserProfile, UserRole
+from app.models import EmailOTPRequest, NotificationPreference, OTPRequest, PasswordResetToken, Role, Session, User, UserProfile, UserRole
 from app.providers import get_email_provider, get_otp_provider
 from app.utils.audit import log_audit
 from app.utils.auth import auth_required, create_access_token, hash_password, utcnow, verify_password
@@ -243,6 +243,126 @@ def verify_otp():
     db.session.commit()
     target_role = "admin" if user.has_role("admin") or user.has_role("super_admin") else (preferred_role if preferred_role in user.role_names else user.role_names[0])
     return _create_session_response(user, active_role=target_role, message="OTP verified successfully.")
+
+
+@auth_bp.post("/request-email-otp")
+def request_email_otp():
+    check_rate_limit("request_email_otp", limit=10, window_seconds=60)
+    data = request.get_json(silent=True) or {}
+    email = validate_email(data.get("email"))
+    if not email:
+        raise APIError("Please enter a valid registered email address.", 400, "VALIDATION_ERROR")
+
+    user = User.query.filter_by(email=email).filter(User.deleted_at.is_(None)).first()
+    if not user:
+        raise APIError("This email address is not registered. Please register first.", 404, "EMAIL_NOT_REGISTERED")
+    if user.status == "suspended":
+        raise APIError("Your account has been suspended. Please contact support.", 403, "ACCOUNT_SUSPENDED")
+
+    otp_code = f"{secrets.randbelow(900000) + 100000}"
+    expiry_minutes = current_app.config["OTP_EXPIRY_MINUTES"]
+    provider = get_email_provider()
+    subject = "Your FarmConnect login verification code"
+    body = (
+        f"Hello {user.full_name},\n\n"
+        f"Your 6-digit verification code to sign in to FarmConnect is: {otp_code}\n\n"
+        f"This code expires in {expiry_minutes} minutes. Do not share this code with anyone.\n\n"
+        "If you did not request this login, you can safely ignore this email.\n\n"
+        "— FarmConnect"
+    )
+    try:
+        result = provider.send_email(email, subject, body)
+    except RuntimeError as exc:
+        raise APIError(str(exc), 503, "EMAIL_DELIVERY_FAILED") from exc
+
+    email_otp_req = EmailOTPRequest(
+        email=email,
+        purpose="email_login",
+        code_hash=hash_password(otp_code),
+        provider=provider.name,
+        expires_at=utcnow() + timedelta(minutes=expiry_minutes),
+        max_attempts=current_app.config["OTP_MAX_ATTEMPTS"],
+    )
+    db.session.add(email_otp_req)
+    db.session.commit()
+
+    payload = {
+        "email": email,
+        "provider": provider.name,
+        "is_mock": result.get("is_mock", False),
+        "expires_in_minutes": expiry_minutes,
+    }
+    if result.get("is_mock") and current_app.config.get("APP_ENV") == "testing":
+        payload["dev_otp"] = otp_code
+    return success_response(payload, message="Verification code sent to your registered email address.")
+
+
+@auth_bp.post("/verify-email-otp")
+def verify_email_otp():
+    check_rate_limit("verify_email_otp", limit=15, window_seconds=60)
+    data = request.get_json(silent=True) or {}
+    email = validate_email(data.get("email"))
+    otp = sanitize_text(data.get("otp"), 10)
+    preferred_role = str(data.get("role", "buyer")).lower()
+
+    if not email:
+        raise APIError("Please enter a valid registered email address.", 400, "VALIDATION_ERROR")
+    if not otp or not otp.isdigit() or len(otp) != 6:
+        raise APIError("Enter a valid 6-digit verification code.", 400, "INVALID_OTP")
+
+    user = User.query.filter_by(email=email).filter(User.deleted_at.is_(None)).first()
+    if not user:
+        raise APIError("This email address is not registered. Please register first.", 404, "EMAIL_NOT_REGISTERED")
+    if user.status == "suspended":
+        raise APIError("Your account has been suspended. Please contact support.", 403, "ACCOUNT_SUSPENDED")
+
+    otp_req = (
+        EmailOTPRequest.query.filter_by(email=email, is_used=False)
+        .order_by(EmailOTPRequest.created_at.desc())
+        .first()
+    )
+    if not otp_req:
+        raise APIError("No active verification code found. Please request a new code.", 400, "OTP_NOT_FOUND")
+
+    exp = otp_req.expires_at
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if exp < utcnow():
+        otp_req.is_used = True
+        db.session.commit()
+        raise APIError("Verification code has expired. Please request a new one.", 400, "OTP_EXPIRED")
+
+    if otp_req.attempts >= otp_req.max_attempts:
+        otp_req.is_used = True
+        db.session.commit()
+        raise APIError("Maximum verification attempts exceeded. Please request a new code.", 429, "OTP_LOCKED")
+
+    otp_req.attempts += 1
+    if not verify_password(otp_req.code_hash, otp):
+        db.session.commit()
+        remaining = max(0, otp_req.max_attempts - otp_req.attempts)
+        raise APIError(f"Incorrect verification code. {remaining} attempt(s) remaining.", 400, "OTP_INVALID")
+
+    otp_req.is_used = True
+    user.is_email_verified = True
+    if not user.role_names:
+        _ensure_role(user, "buyer")
+
+    if user.has_role("admin") or user.has_role("super_admin"):
+        log_audit(
+            action="admin_login",
+            resource_type="user",
+            resource_id=user.id,
+            actor_id=user.id,
+            actor_role="admin",
+            ip_address=request.remote_addr,
+        )
+        target_role = "admin"
+    else:
+        target_role = preferred_role if preferred_role in user.role_names else user.role_names[0]
+
+    db.session.commit()
+    return _create_session_response(user, active_role=target_role, message="Email verified successfully.")
 
 
 @auth_bp.post("/login")

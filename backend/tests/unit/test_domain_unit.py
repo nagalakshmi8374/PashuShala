@@ -107,3 +107,59 @@ def test_msg91_otp_provider_sends_without_mock(app, monkeypatch):
         assert "mobile=919876543210" in captured["url"]
         assert "template_id=test-tpl" in captured["url"]
         assert captured["authkey"] == "test-key"
+
+
+def test_smtp_email_provider_requires_credentials(app):
+    from app.providers import SMTPEmailProvider
+    with app.app_context():
+        app.config["SMTP_HOST"] = ""
+        app.config["SMTP_USERNAME"] = ""
+        app.config["SMTP_PASSWORD"] = ""
+        provider = SMTPEmailProvider()
+        with pytest.raises(RuntimeError, match="SMTP email is not configured"):
+            provider.send_email("user@example.com", "Test", "Body")
+
+
+def test_smtp_email_provider_sends_real_message(app, monkeypatch):
+    from app.providers import SMTPEmailProvider
+
+    sent = {}
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout=15):
+            sent["host"] = host
+            sent["port"] = port
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def ehlo(self):
+            sent["ehlo"] = True
+        def starttls(self, context=None):
+            sent["starttls"] = True
+        def login(self, user, pw):
+            sent["user"] = user
+            sent["pw"] = pw
+        def send_message(self, msg):
+            sent["to"] = msg["To"]
+            sent["from"] = msg["From"]
+            sent["subject"] = msg["Subject"]
+
+    monkeypatch.setattr("smtplib.SMTP", FakeSMTP)
+    with app.app_context():
+        app.config["SMTP_HOST"] = "smtp.example.com"
+        app.config["SMTP_PORT"] = 587
+        app.config["SMTP_USERNAME"] = "sender@example.com"
+        app.config["SMTP_PASSWORD"] = "app-pass"
+        app.config["SMTP_USE_TLS"] = True
+        app.config["SMTP_USE_SSL"] = False
+        app.config["EMAIL_FROM"] = "no-reply@farmconnect.local"
+        provider = SMTPEmailProvider()
+        res = provider.send_email("buyer@example.com", "Login Code", "Your code is 123456")
+        assert res["provider"] == "smtp"
+        assert res["is_mock"] is False
+        assert res["delivered"] is True
+        assert sent["host"] == "smtp.example.com"
+        assert sent["starttls"] is True
+        assert sent["to"] == "buyer@example.com"
+        assert sent["from"] == "sender@example.com"

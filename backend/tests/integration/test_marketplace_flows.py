@@ -354,3 +354,32 @@ def test_messaging_privacy_and_complaints(client):
     res = client.patch(f"/api/v1/admin/complaints/{comp_id}", headers=admin["headers"], json={"status": "resolved", "admin_response": "Confirmed for 8 AM."})
     assert res.status_code == 200
     assert res.get_json()["data"]["status"] == "resolved"
+
+
+def test_email_otp_login_flow(client):
+    # Unregistered email MUST be rejected
+    unreg = client.post("/api/v1/auth/request-email-otp", json={"email": "unknown@farmconnect.demo"})
+    assert unreg.status_code == 404
+    assert unreg.get_json()["error_code"] == "EMAIL_NOT_REGISTERED"
+
+    # Request email OTP for registered seeded buyer
+    req = client.post("/api/v1/auth/request-email-otp", json={"email": "buyer@farmconnect.demo"})
+    assert req.status_code == 200
+    data = req.get_json()["data"]
+    assert data["email"] == "buyer@farmconnect.demo"
+    code = data["dev_otp"]
+
+    # Wrong code fails
+    bad = client.post("/api/v1/auth/verify-email-otp", json={"email": "buyer@farmconnect.demo", "otp": "000000"})
+    assert bad.status_code == 400
+
+    # Valid code logs in and marks email verified
+    good = client.post("/api/v1/auth/verify-email-otp", json={"email": "buyer@farmconnect.demo", "otp": code})
+    assert good.status_code == 200
+    body = good.get_json()["data"]
+    assert body["token"]
+    assert body["user"]["is_email_verified"] is True
+
+    # Reusing the same code fails
+    reuse = client.post("/api/v1/auth/verify-email-otp", json={"email": "buyer@farmconnect.demo", "otp": code})
+    assert reuse.status_code == 400

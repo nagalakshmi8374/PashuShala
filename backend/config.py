@@ -55,9 +55,15 @@ class BaseConfig:
     OTP_EXPIRY_MINUTES = int(os.getenv("OTP_EXPIRY_MINUTES", "10"))
     OTP_MAX_ATTEMPTS = int(os.getenv("OTP_MAX_ATTEMPTS", "5"))
 
-    EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "mock")
+    EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "smtp")
     EMAIL_PROVIDER_KEY = os.getenv("EMAIL_PROVIDER_KEY", "")
     EMAIL_FROM = os.getenv("EMAIL_FROM", "no-reply@farmconnect.local")
+    SMTP_HOST = os.getenv("SMTP_HOST", "")
+    SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
+    SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+    SMTP_USE_TLS = _parse_bool(os.getenv("SMTP_USE_TLS"), True)
+    SMTP_USE_SSL = _parse_bool(os.getenv("SMTP_USE_SSL"), False)
 
     SMS_PROVIDER = os.getenv("SMS_PROVIDER", "mock")
     SMS_PROVIDER_KEY = os.getenv("SMS_PROVIDER_KEY", "")
@@ -92,6 +98,7 @@ class TestingConfig(BaseConfig):
     APP_ENV = "testing"
     SQLALCHEMY_DATABASE_URI = os.getenv("TEST_DATABASE_URL", "sqlite:///:memory:")
     OTP_PROVIDER = "mock"
+    EMAIL_PROVIDER = "mock"
     PAYMENT_PROVIDER = "mock"
     PAYMENT_MODE = "mock"
     PAYMENT_WEBHOOK_SECRET = "test-webhook-secret"
