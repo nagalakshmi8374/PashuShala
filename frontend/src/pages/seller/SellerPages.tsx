@@ -48,7 +48,7 @@ export const SellerOverviewPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">Live database-backed farm performance & commission overview.</p>
+        <p className="text-sm text-muted">Live database-backed farm performance overview.</p>
         <Link to="/seller/listings/new" className="fc-btn-primary">
           <PlusCircle className="h-4 w-4" /> Add New Listing
         </Link>
@@ -57,8 +57,8 @@ export const SellerOverviewPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Active Listings" value={m.active_listings} subtitle={`${m.pending_approval} pending approval`} icon={<Package className="h-5 w-5" />} />
         <StatCard label="Open Requests" value={m.new_purchase_requests} subtitle={`${m.active_orders} active orders`} accent="amber" icon={<ClipboardList className="h-5 w-5" />} />
-        <StatCard label="Gross Sales" value={formatINR(m.gross_sales)} subtitle={`10% fee: ${formatINR(m.platform_commission)}`} accent="blue" icon={<TrendingUp className="h-5 w-5" />} />
-        <StatCard label="Seller Earnings (90%)" value={formatINR(m.seller_earnings)} subtitle={`Pending payout: ${formatINR(m.pending_settlements)}`} accent="green" icon={<Wallet className="h-5 w-5" />} />
+        <StatCard label="Gross Sales" value={formatINR(m.gross_sales)} accent="blue" icon={<TrendingUp className="h-5 w-5" />} />
+        <StatCard label="Seller Earnings" value={formatINR(m.seller_earnings)} subtitle={`Pending payout: ${formatINR(m.pending_settlements)}`} accent="green" icon={<Wallet className="h-5 w-5" />} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -320,7 +320,7 @@ export const AddListingPage: React.FC = () => {
               <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={form.delivery_available} onChange={(e) => setForm({ ...form, delivery_available: e.target.checked })} className="accent-forest" /> Seller delivery</label>
             </div>
             {form.delivery_available && (
-              <div><label htmlFor="nl-dfee" className="fc-label">Estimated Delivery Fee (₹, separate from commission)</label><input id="nl-dfee" type="number" min={0} value={form.delivery_fee_estimate} onChange={(e) => setForm({ ...form, delivery_fee_estimate: e.target.value })} className="fc-input" /></div>
+              <div><label htmlFor="nl-dfee" className="fc-label">Estimated Delivery Fee (₹)</label><input id="nl-dfee" type="number" min={0} value={form.delivery_fee_estimate} onChange={(e) => setForm({ ...form, delivery_fee_estimate: e.target.value })} className="fc-input" /></div>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div><label htmlFor="nl-state" className="fc-label">State *</label><input id="nl-state" required value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} className="fc-input" /></div>
@@ -333,7 +333,7 @@ export const AddListingPage: React.FC = () => {
 
         {step === 4 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-ink">Step 4: Commission Preview & Declaration</h2>
+            <h2 className="text-lg font-bold text-ink">Step 4: Review & Declaration</h2>
             <div className="rounded-xl bg-gray-50 p-4 text-sm space-y-1">
               <p><strong>{form.title || 'Untitled Listing'}</strong> · {form.breed}</p>
               <p className="text-muted">{form.city}, {form.district}, {form.state}</p>
@@ -343,10 +343,6 @@ export const AddListingPage: React.FC = () => {
               <label className="flex items-start gap-2.5 text-xs text-ink cursor-pointer">
                 <input type="checkbox" checked={form.seller_declaration_accepted} onChange={(e) => setForm({ ...form, seller_declaration_accepted: e.target.checked })} className="mt-0.5 accent-forest" />
                 <span>I confirm this animal/bird category is legally permitted, all information is accurate, and I will follow animal welfare rules.</span>
-              </label>
-              <label className="flex items-start gap-2.5 text-xs text-ink cursor-pointer">
-                <input type="checkbox" checked={form.commission_terms_accepted} onChange={(e) => setForm({ ...form, commission_terms_accepted: e.target.checked })} className="mt-0.5 accent-forest" />
-                <span>I accept FarmConnect’s fixed 10% marketplace commission on eligible completed sales (90% seller share).</span>
               </label>
             </div>
           </div>
@@ -363,7 +359,7 @@ export const AddListingPage: React.FC = () => {
             ) : (
               <>
                 <button type="button" disabled={submitting} onClick={() => handleSubmit(false)} className="fc-btn-secondary">Save Draft</button>
-                <button type="button" disabled={submitting || !form.seller_declaration_accepted || !form.commission_terms_accepted} onClick={() => handleSubmit(true)} className="fc-btn-primary">
+                <button type="button" disabled={submitting || !form.seller_declaration_accepted} onClick={() => handleSubmit(true)} className="fc-btn-primary">
                   <CheckCircle2 className="h-4 w-4" /> Submit for Approval
                 </button>
               </>
@@ -611,8 +607,7 @@ export const SellerOrdersPage: React.FC = () => {
               <th className="px-4 py-3 font-semibold">Order</th>
               <th className="px-4 py-3 font-semibold">Buyer</th>
               <th className="px-4 py-3 font-semibold">Sale Price</th>
-              <th className="px-4 py-3 font-semibold">10% Fee</th>
-              <th className="px-4 py-3 font-semibold">Your 90%</th>
+              <th className="px-4 py-3 font-semibold">Seller Share</th>
               <th className="px-4 py-3 font-semibold">Status</th>
               <th className="px-4 py-3 font-semibold text-right">Action</th>
             </tr>
@@ -623,8 +618,7 @@ export const SellerOrdersPage: React.FC = () => {
                 <td data-label="Order" className="px-4 py-3 font-mono text-xs font-bold">{o.order_number}</td>
                 <td data-label="Buyer" className="px-4 py-3">{o.buyer_name}</td>
                 <td data-label="Sale Price" className="px-4 py-3 font-semibold">{formatINR(o.eligible_amount)}</td>
-                <td data-label="10% Fee" className="px-4 py-3 text-earth font-semibold">−{formatINR(o.commission_amount)}</td>
-                <td data-label="Your 90%" className="px-4 py-3 font-bold text-forest">{formatINR(o.seller_allocation)}</td>
+                <td data-label="Seller Share" className="px-4 py-3 font-bold text-forest">{formatINR(o.seller_allocation)}</td>
                 <td data-label="Status" className="px-4 py-3"><StatusBadge status={o.status} /></td>
                 <td data-label="Action" className="px-4 py-3 text-right">
                   <Link to={`/seller/orders/${o.id}`} className="text-xs font-bold text-forest hover:underline">Manage →</Link>
@@ -647,9 +641,8 @@ export const SellerEarningsPage: React.FC = () => {
   const s = data?.summary || {}
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard label="Gross Sales" value={formatINR(s.gross_sales)} />
-        <StatCard label="FarmConnect Fee (10%)" value={formatINR(s.platform_commission)} accent="earth" />
         <StatCard label="Net Seller Earnings" value={formatINR(s.net_earnings)} accent="green" />
         <StatCard label="Pending Settlement" value={formatINR(s.pending_settlement)} accent="amber" subtitle={`Settled: ${formatINR(s.settled_amount)}`} />
       </div>
@@ -689,7 +682,7 @@ export const SellerSettlementsPage: React.FC = () => {
             <tr className="text-left text-xs uppercase tracking-wider text-muted">
               <th className="px-4 py-3 font-semibold">Order</th>
               <th className="px-4 py-3 font-semibold">Ref</th>
-              <th className="px-4 py-3 font-semibold">Gross 90%</th>
+              <th className="px-4 py-3 font-semibold">Gross Share</th>
               <th className="px-4 py-3 font-semibold">Net Payable</th>
               <th className="px-4 py-3 font-semibold">Status</th>
               <th className="px-4 py-3 font-semibold">Settled At</th>
@@ -700,7 +693,7 @@ export const SellerSettlementsPage: React.FC = () => {
               <tr key={st.id}>
                 <td data-label="Order" className="px-4 py-3 font-mono text-xs font-bold">{st.order_number}</td>
                 <td data-label="Ref" className="px-4 py-3 font-mono text-xs text-muted">{st.provider_transfer_ref || 'Pending'}</td>
-                <td data-label="Gross 90%" className="px-4 py-3">{formatINR(st.gross_seller_share)}</td>
+                <td data-label="Gross Share" className="px-4 py-3">{formatINR(st.gross_seller_share)}</td>
                 <td data-label="Net Payable" className="px-4 py-3 font-bold text-forest">{formatINR(st.net_payable)}</td>
                 <td data-label="Status" className="px-4 py-3"><StatusBadge status={st.status} /></td>
                 <td data-label="Settled At" className="px-4 py-3 text-xs text-muted">{formatDate(st.settled_at)}</td>

@@ -12,7 +12,6 @@ import {
   Store,
   TrendingUp,
   Truck,
-  BadgePercent,
   ClipboardList,
   MapPin,
 } from 'lucide-react'
@@ -34,10 +33,6 @@ const FAQ_ITEMS = [
   {
     q: 'Can I use the same account to buy and sell?',
     a: 'Yes! A single FarmConnect account can activate both Buyer and Seller roles with an instant role switcher inside your dashboard.',
-  },
-  {
-    q: 'How does the 10% seller commission work?',
-    a: 'FarmConnect charges a fixed 10% marketplace commission on eligible completed animal sales. For example, on a ₹50,000 sale, commission is ₹5,000 and the seller allocation is ₹45,000 before any applicable statutory deductions. Delivery fees are tracked separately.',
   },
   {
     q: 'How are payments handled?',
@@ -195,10 +190,9 @@ export const HomePage: React.FC = () => {
           </search>
 
           {/* Trust Indicators (zero fabricated statistics) */}
-          <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 max-w-5xl text-green-50 text-xs sm:text-sm">
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-5xl text-green-50 text-xs sm:text-sm">
             {[
               { icon: ShieldCheck, label: 'Verified seller profiles' },
-              { icon: BadgePercent, label: 'Transparent 10% commission' },
               { icon: ClipboardList, label: 'Organized order tracking' },
               { icon: MessageSquare, label: 'Direct buyer-seller chat' },
             ].map((item) => (
@@ -329,7 +323,6 @@ export const HomePage: React.FC = () => {
           <ul className="space-y-3 text-sm text-ink/90">
             {[
               'Direct farmer-to-buyer connections across Andhra Pradesh, Telangana & India',
-              'Transparent pricing: fixed 10% commission, 90% seller share calculated accurately',
               'Admin moderation queue before every listing goes live publicly',
               'Transaction-safe inventory reservations prevent duplicate sales',
               'Organized purchase requests, negotiation history, and order timelines',
@@ -357,20 +350,6 @@ export const HomePage: React.FC = () => {
             <p className="text-green-100/90 text-sm sm:text-base leading-relaxed">
               List cows, buffaloes, goats, sheep, poultry or permitted farm birds in minutes. Manage inventory, respond to offers, track earnings, and promote featured listings.
             </p>
-            <div className="rounded-xl bg-white/10 border border-white/20 p-4 text-sm grid grid-cols-3 gap-3 text-center">
-              <div>
-                <p className="text-xl font-extrabold text-harvest">₹50,000</p>
-                <p className="text-[11px] text-green-100">Sample Sale</p>
-              </div>
-              <div>
-                <p className="text-xl font-extrabold text-white">₹5,000</p>
-                <p className="text-[11px] text-green-100">10% Commission</p>
-              </div>
-              <div>
-                <p className="text-xl font-extrabold text-agri-soft">₹45,000</p>
-                <p className="text-[11px] text-green-100">Seller Share</p>
-              </div>
-            </div>
           </div>
 
           <div className="relative z-10 flex flex-wrap gap-3">

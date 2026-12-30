@@ -1,5 +1,5 @@
 from app.models.auth import (
-    Role, User, UserRole, Session, OTPRequest, PasswordResetToken, UserProfile, Address, VerificationRecord
+    Role, User, UserRole, Session, OTPRequest, EmailOTPRequest, PasswordResetToken, UserProfile, Address, VerificationRecord
 )
 from app.models.marketplace import (
     Category, CategoryField, Listing, ListingMedia, ListingAttribute, ListingStatusHistory, ListingReport, Favorite, RecentlyViewed
@@ -22,7 +22,7 @@ from app.models.feedback import (
 from app.models.admin import PlatformSetting, Announcement, AuditLog, AdminNote, FraudReport, ContactInquiry
 
 __all__ = [
-    "Role", "User", "UserRole", "Session", "OTPRequest", "PasswordResetToken", "UserProfile", "Address", "VerificationRecord",
+    "Role", "User", "UserRole", "Session", "OTPRequest", "EmailOTPRequest", "PasswordResetToken", "UserProfile", "Address", "VerificationRecord",
     "Category", "CategoryField", "Listing", "ListingMedia", "ListingAttribute", "ListingStatusHistory", "ListingReport", "Favorite", "RecentlyViewed",
     "Inventory", "InventoryTransaction", "Reservation",
     "Cart", "CartItem", "PurchaseRequest", "PurchaseRequestHistory", "NegotiationOffer", "Order", "OrderItem", "OrderStatusHistory", "OrderNote",

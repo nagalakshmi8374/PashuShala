@@ -33,7 +33,7 @@ def _create_approved_listing(client, app, seller_hdrs, admin_hdrs, title="Gir Co
     assert res.status_code == 201, res.get_json()
     listing = res.get_json()["data"]
     assert listing["status"] == "submitted"
-    assert listing["commission_preview"]["commission_amount"] == f"{Decimal(price) * Decimal('0.10'):.2f}"
+    assert listing["commission_preview"]["commission_amount"] == "0.00"
 
     # Verify not publicly visible to an anonymous visitor before admin approval
     anon = app.test_client()
@@ -73,8 +73,8 @@ def test_complete_50k_gir_cow_acceptance_scenario(client, app):
     assert acc_res.status_code == 200
     order = acc_res.get_json()["data"]["order"]
     assert order["eligible_amount"] == "50000.00"
-    assert order["commission_amount"] == "5000.00"
-    assert order["seller_allocation"] == "45000.00"
+    assert order["commission_amount"] == "0.00"
+    assert order["seller_allocation"] == "50000.00"
     order_id = order["id"]
 
     # 4. Double booking prevention: another user cannot buy same reserved cow
@@ -95,9 +95,9 @@ def test_complete_50k_gir_cow_acceptance_scenario(client, app):
     assert pay_ver.status_code == 200
     pdata = pay_ver.get_json()["data"]
     assert pdata["payment"]["status"] == "successful"
-    assert pdata["commission"]["gross_commission"] == "5000.00"
-    assert pdata["commission"]["seller_allocation"] == "45000.00"
-    assert pdata["settlement"]["net_payable"] == "45000.00"
+    assert pdata["commission"]["gross_commission"] == "0.00"
+    assert pdata["commission"]["seller_allocation"] == "50000.00"
+    assert pdata["settlement"]["net_payable"] == "50000.00"
 
     # 6. Seller confirms handover -> Buyer confirms receipt
     f_res = client.post(f"/api/v1/seller/orders/{order_id}/fulfill", headers=seller["headers"], json={"status": "confirm_handover"})
@@ -114,9 +114,10 @@ def test_complete_50k_gir_cow_acceptance_scenario(client, app):
     dup_rev = client.post("/api/v1/reviews", headers=buyer["headers"], json={"order_id": order_id, "rating": 4, "comment": "Duplicate review attempt"})
     assert dup_rev.status_code == 409
 
-    # 8. Admin dashboard reflects updated commission (₹5k seed + ₹5k new = ₹10k)
+    # 8. Admin dashboard reflects zero commission and ₹100k GTV (₹50k seed + ₹50k new)
     dash = client.get("/api/v1/admin/dashboard", headers=admin["headers"]).get_json()["data"]
-    assert Decimal(dash["metrics"]["gross_commission"]) == Decimal("10000.00")
+    assert Decimal(dash["metrics"]["gross_commission"]) == Decimal("0.00")
+    assert Decimal(dash["metrics"]["gross_transaction_value"]) == Decimal("100000.00")
 
 
 def test_negotiated_price_scenario_60k_55k_57k(client, app):
@@ -138,8 +139,8 @@ def test_negotiated_price_scenario_60k_55k_57k(client, app):
     assert acc_res.status_code == 200
     order = acc_res.get_json()["data"]["order"]
     assert order["eligible_amount"] == "57000.00"
-    assert order["commission_amount"] == "5700.00"
-    assert order["seller_allocation"] == "51300.00"
+    assert order["commission_amount"] == "0.00"
+    assert order["seller_allocation"] == "57000.00"
 
 
 def test_payment_failure_no_commission_and_retry(client, app):
@@ -229,8 +230,8 @@ def test_refund_reverses_commission_and_settlement(client, app):
     assert app_ref.status_code == 200
     rdata = app_ref.get_json()["data"]
     assert rdata["status"] == "completed"
-    assert rdata["commission_reversal"] == "5000.00"
-    assert rdata["seller_adjustment"] == "45000.00"
+    assert rdata["commission_reversal"] == "0.00"
+    assert rdata["seller_adjustment"] == "50000.00"
 
 
 def test_advertisement_approval_and_auto_expiry(client, app):
@@ -276,7 +277,23 @@ def test_fraud_report_and_listing_suspension(client, app):
 
 
 def test_otp_flow_and_role_security(client):
-    # Request mock OTP & verify
+    # Unregistered mobile MUST be rejected on both request-otp and verify-otp
+    unreg_req = client.post("/api/v1/auth/request-otp", json={"mobile": "9988776655"})
+    assert unreg_req.status_code == 404
+    assert unreg_req.get_json()["error_code"] == "MOBILE_NOT_REGISTERED"
+
+    # Register the mobile number first
+    reg = client.post("/api/v1/auth/register", json={
+        "full_name": "OTP Test Farmer",
+        "mobile": "9988776655",
+        "role": "buyer",
+        "terms_accepted": True,
+        "privacy_accepted": True,
+    })
+    assert reg.status_code == 201
+    assert "dev_otp" not in reg.get_json()["data"]
+
+    # Request OTP for registered mobile & verify (mock provider allowed in testing env only)
     otp_req = client.post("/api/v1/auth/request-otp", json={"mobile": "9988776655"})
     assert otp_req.status_code == 200
     dev_otp = otp_req.get_json()["data"]["dev_otp"]
@@ -337,3 +354,32 @@ def test_messaging_privacy_and_complaints(client):
     res = client.patch(f"/api/v1/admin/complaints/{comp_id}", headers=admin["headers"], json={"status": "resolved", "admin_response": "Confirmed for 8 AM."})
     assert res.status_code == 200
     assert res.get_json()["data"]["status"] == "resolved"
+
+
+def test_email_otp_login_flow(client):
+    # Unregistered email MUST be rejected
+    unreg = client.post("/api/v1/auth/request-email-otp", json={"email": "unknown@farmconnect.demo"})
+    assert unreg.status_code == 404
+    assert unreg.get_json()["error_code"] == "EMAIL_NOT_REGISTERED"
+
+    # Request email OTP for registered seeded buyer
+    req = client.post("/api/v1/auth/request-email-otp", json={"email": "buyer@farmconnect.demo"})
+    assert req.status_code == 200
+    data = req.get_json()["data"]
+    assert data["email"] == "buyer@farmconnect.demo"
+    code = data["dev_otp"]
+
+    # Wrong code fails
+    bad = client.post("/api/v1/auth/verify-email-otp", json={"email": "buyer@farmconnect.demo", "otp": "000000"})
+    assert bad.status_code == 400
+
+    # Valid code logs in and marks email verified
+    good = client.post("/api/v1/auth/verify-email-otp", json={"email": "buyer@farmconnect.demo", "otp": code})
+    assert good.status_code == 200
+    body = good.get_json()["data"]
+    assert body["token"]
+    assert body["user"]["is_email_verified"] is True
+
+    # Reusing the same code fails
+    reuse = client.post("/api/v1/auth/verify-email-otp", json={"email": "buyer@farmconnect.demo", "otp": code})
+    assert reuse.status_code == 400

@@ -163,25 +163,19 @@ export const CommissionPreviewCard: React.FC<{ price: number | string; deliveryF
 }) => {
   const p = Math.max(0, Number(price) || 0)
   const d = Math.max(0, Number(deliveryFee) || 0)
-  const comm = Math.round(p * 0.1 * 100) / 100
-  const sellerShare = Math.round((p - comm) * 100) / 100
   return (
     <div className="rounded-xl border border-agri/30 bg-green-50/70 p-4 text-sm space-y-2">
       <div className="flex justify-between">
         <span className="text-muted">Animal Selling Price</span>
         <span className="font-semibold text-ink">{formatINR(p)}</span>
       </div>
-      <div className="flex justify-between">
-        <span className="text-muted">FarmConnect Commission (10%)</span>
-        <span className="font-semibold text-earth">− {formatINR(comm)}</span>
-      </div>
       <div className="flex justify-between border-t border-green-200 pt-2">
-        <span className="font-bold text-forest">Estimated Seller Share (90%)</span>
-        <span className="font-extrabold text-forest">{formatINR(sellerShare)}</span>
+        <span className="font-bold text-forest">Seller Payout</span>
+        <span className="font-extrabold text-forest">{formatINR(p)}</span>
       </div>
       {d > 0 && (
         <div className="flex justify-between text-xs text-muted pt-1 border-t border-dashed border-green-200">
-          <span>Separate Delivery Fee (0% commission)</span>
+          <span>Separate Delivery Fee</span>
           <span>+ {formatINR(d)}</span>
         </div>
       )}

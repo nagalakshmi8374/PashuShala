@@ -30,7 +30,6 @@ export const HowItWorksPage: React.FC = () => (
         <ol className="space-y-3 text-sm text-ink/90 list-decimal list-inside">
           <li>Register and complete your farm profile & optional verification.</li>
           <li>Add animal or bird listings with photos, health disclosures, and price.</li>
-          <li>Preview the exact 10% commission and 90% seller share before submitting.</li>
           <li>Admin reviews and approves listings before publishing publicly.</li>
           <li>Accept, decline, or counter-offer incoming buyer requests.</li>
           <li>Confirm handover and track settlements in your Seller Dashboard.</li>
@@ -49,12 +48,10 @@ export const AboutPage: React.FC = () => (
         <strong>FarmConnect</strong> (“Connecting Farmers. Empowering Rural Trade.”) is a modern multi-vendor digital marketplace built initially for <strong>Andhra Pradesh and Telangana</strong>, with architecture ready to expand across India.
       </p>
       <p>
-        Our mission is to replace opaque middlemen with direct, transparent connections between dairy farmers, livestock breeders, poultry growers, and buyers—supported by admin listing moderation, transaction-safe inventory locking, organized negotiation records, and exact 10% commission accounting.
+        Our mission is to replace opaque middlemen with direct, transparent connections between dairy farmers, livestock breeders, poultry growers, and buyers—supported by admin listing moderation, transaction-safe inventory locking, and organized negotiation records.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
         {[
-          'Fixed 10% commission on eligible sales',
-          'Standard 90% seller allocation',
           'Dual-role Buyer + Seller accounts',
           'Zero prohibited wildlife trade allowed',
         ].map((item) => (
@@ -159,9 +156,8 @@ export const FaqPage: React.FC = () => (
   <PolicyPage
     title="Frequently Asked Questions"
     sections={[
-      { heading: 'Commission & Seller Share', body: 'FarmConnect charges a fixed 10% commission on eligible completed animal sales. Sellers receive a standard 90% allocation before any statutory deductions. Delivery fees are separate.' },
       { heading: 'Dual-Role Accounts', body: 'One user account can activate both Buyer and Seller roles without registering twice. Admins manage privileged controls separately.' },
-      { heading: 'Payments & Mock Mode', body: 'Local development runs with mock OTP and mock payment providers. Real marketplace payments (Cashfree Easy Split or Razorpay Route) require formal provider approval and valid production credentials.' },
+      { heading: 'OTP & Payments', body: 'OTP codes are sent via MSG91 SMS to your registered mobile number. Local development runs with mock payment providers until approved live gateway credentials (Cashfree Easy Split or Razorpay Route) are configured.' },
     ]}
   />
 )

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { KeyRound, Smartphone, Eye, EyeOff, Info } from 'lucide-react'
+import { KeyRound, Smartphone, Mail, Eye, EyeOff, Info } from 'lucide-react'
 import { api, getApiError } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -11,7 +11,7 @@ export const LoginPage: React.FC = () => {
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
-  const [mode, setMode] = useState<'password' | 'otp'>('password')
+  const [mode, setMode] = useState<'password' | 'otp' | 'email'>('password')
 
   // Password login
   const [identifier, setIdentifier] = useState('')
@@ -22,7 +22,11 @@ export const LoginPage: React.FC = () => {
   const [mobile, setMobile] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
-  const [devOtpHint, setDevOtpHint] = useState<string | null>(null)
+
+  // Email verification login
+  const [email, setEmail] = useState('')
+  const [emailOtpSent, setEmailOtpSent] = useState(false)
+  const [emailOtp, setEmailOtp] = useState('')
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -56,10 +60,9 @@ export const LoginPage: React.FC = () => {
     setError('')
     setLoading(true)
     try {
-      const res = await api.post('/auth/request-otp', { mobile, purpose: 'login' })
+      await api.post('/auth/request-otp', { mobile, purpose: 'login' })
       setOtpSent(true)
-      setDevOtpHint(res.data.data?.dev_otp || null)
-      toast.success('OTP sent! (Mock dev mode)')
+      toast.success('OTP sent to your registered mobile number.')
     } catch (err) {
       setError(getApiError(err))
     } finally {
@@ -76,6 +79,38 @@ export const LoginPage: React.FC = () => {
       const { token, user, active_role } = res.data.data
       setSession(token, user, active_role)
       toast.success('Mobile OTP verified!')
+      navigate(redirectForRole(active_role))
+    } catch (err) {
+      setError(getApiError(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRequestEmailOtp = async () => {
+    setError('')
+    setLoading(true)
+    try {
+      await api.post('/auth/request-email-otp', { email })
+      setEmailOtpSent(true)
+      setEmailOtp('')
+      toast.success('Verification code sent to your registered email address.')
+    } catch (err) {
+      setError(getApiError(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleVerifyEmailOtp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      const res = await api.post('/auth/verify-email-otp', { email, otp: emailOtp })
+      const { token, user, active_role } = res.data.data
+      setSession(token, user, active_role)
+      toast.success('Email verified successfully!')
       navigate(redirectForRole(active_role))
     } catch (err) {
       setError(getApiError(err))
@@ -102,28 +137,39 @@ export const LoginPage: React.FC = () => {
 
         <div className="fc-card p-6 sm:p-7 space-y-5">
           {/* Method Tabs */}
-          <div className="grid grid-cols-2 rounded-xl bg-gray-100 p-1 gap-1" role="tablist">
+          <div className="grid grid-cols-3 rounded-xl bg-gray-100 p-1 gap-1" role="tablist">
             <button
               type="button"
               role="tab"
               aria-selected={mode === 'password'}
               onClick={() => { setMode('password'); setError('') }}
-              className={`rounded-lg py-2 text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition ${
+              className={`rounded-lg py-2 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition ${
                 mode === 'password' ? 'bg-white text-forest shadow-sm' : 'text-muted hover:text-ink'
               }`}
             >
-              <KeyRound className="h-4 w-4" /> Password
+              <KeyRound className="h-4 w-4 shrink-0" /> Password
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={mode === 'otp'}
               onClick={() => { setMode('otp'); setError('') }}
-              className={`rounded-lg py-2 text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition ${
+              className={`rounded-lg py-2 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition ${
                 mode === 'otp' ? 'bg-white text-forest shadow-sm' : 'text-muted hover:text-ink'
               }`}
             >
-              <Smartphone className="h-4 w-4" /> Mobile OTP
+              <Smartphone className="h-4 w-4 shrink-0" /> OTP
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'email'}
+              onClick={() => { setMode('email'); setError('') }}
+              className={`rounded-lg py-2 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition ${
+                mode === 'email' ? 'bg-white text-forest shadow-sm' : 'text-muted hover:text-ink'
+              }`}
+            >
+              <Mail className="h-4 w-4 shrink-0" /> Email
             </button>
           </div>
 
@@ -186,10 +232,10 @@ export const LoginPage: React.FC = () => {
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>
             </form>
-          ) : (
+          ) : mode === 'otp' ? (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div>
-                <label htmlFor="otp-mobile" className="fc-label">Indian Mobile Number</label>
+                <label htmlFor="otp-mobile" className="fc-label">Registered Mobile Number</label>
                 <div className="flex gap-2">
                   <input
                     id="otp-mobile"
@@ -207,12 +253,6 @@ export const LoginPage: React.FC = () => {
                   </button>
                 </div>
               </div>
-
-              {devOtpHint && (
-                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
-                  <strong>DEVELOPMENT MOCK OTP:</strong> Your test code is <code className="font-mono font-bold text-sm">{devOtpHint}</code>
-                </div>
-              )}
 
               {otpSent && (
                 <div>
@@ -235,6 +275,65 @@ export const LoginPage: React.FC = () => {
 
               {otpSent && (
                 <button type="submit" disabled={loading || otp.length !== 6} className="fc-btn-primary w-full py-3">
+                  {loading ? 'Verifying...' : 'Verify & Sign In'}
+                </button>
+              )}
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyEmailOtp} className="space-y-4">
+              <div>
+                <label htmlFor="otp-email" className="fc-label">Registered Email Address</label>
+                <div className="flex gap-2">
+                  <input
+                    id="otp-email"
+                    type="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      if (emailOtpSent) {
+                        setEmailOtpSent(false)
+                        setEmailOtp('')
+                      }
+                    }}
+                    placeholder="you@example.com"
+                    className="fc-input"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRequestEmailOtp}
+                    disabled={loading || !email.includes('@')}
+                    className="fc-btn-secondary shrink-0"
+                  >
+                    {emailOtpSent ? 'Resend' : 'Send Code'}
+                  </button>
+                </div>
+              </div>
+
+              {emailOtpSent && (
+                <div>
+                  <label htmlFor="email-otp-code" className="fc-label">6-Digit Verification Code</label>
+                  <input
+                    id="email-otp-code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    pattern="\d{6}"
+                    required
+                    value={emailOtp}
+                    onChange={(e) => setEmailOtp(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Enter 6-digit code from email"
+                    className="fc-input tracking-widest font-mono text-center text-lg"
+                  />
+                </div>
+              )}
+
+              {emailOtpSent && (
+                <button type="submit" disabled={loading || emailOtp.length !== 6} className="fc-btn-primary w-full py-3">
                   {loading ? 'Verifying...' : 'Verify & Sign In'}
                 </button>
               )}

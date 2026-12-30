@@ -337,8 +337,8 @@ def seller_create_listing():
         field_errors["price"] = "Asking price must be greater than ₹0."
     if not state or not district or not city:
         field_errors["location"] = "State, district, and city/village are required."
-    if submit_now and (not data.get("seller_declaration_accepted") or not data.get("commission_terms_accepted")):
-        field_errors["declaration"] = "Please accept the seller welfare declaration and 10% commission terms."
+    if submit_now and not data.get("seller_declaration_accepted"):
+        field_errors["declaration"] = "Please accept the seller welfare and accuracy declaration."
     if field_errors:
         raise APIError("Please fix the highlighted fields.", 400, "VALIDATION_ERROR", field_errors)
 
@@ -428,7 +428,7 @@ def seller_create_listing():
     resp_data = lst.to_dict(include_private=True)
     resp_data["commission_preview"] = {
         "selling_price": str(split["eligible_amount"]),
-        "commission_rate": "10%",
+        "commission_rate": f"{int(split['commission_rate'] * 100)}%",
         "commission_amount": str(split["commission_amount"]),
         "estimated_seller_share": str(split["seller_allocation"]),
     }
@@ -509,9 +509,8 @@ def seller_submit_listing(listing_id: str):
     lst = Listing.query.filter_by(id=listing_id, seller_id=g.current_user.id).first()
     if not lst:
         raise APIError("Listing not found.", 404, "NOT_FOUND")
-    if not lst.seller_declaration_accepted or not lst.commission_terms_accepted:
+    if not lst.seller_declaration_accepted:
         lst.seller_declaration_accepted = True
-        lst.commission_terms_accepted = True
     validate_transition("listing", lst.status, "submitted")
     old = lst.status
     lst.status = "submitted"

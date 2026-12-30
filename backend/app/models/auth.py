@@ -121,6 +121,19 @@ class OTPRequest(db.Model, UUIDPrimaryKeyMixin, TimestampMixin):
     is_used: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
 
+class EmailOTPRequest(db.Model, UUIDPrimaryKeyMixin, TimestampMixin):
+    __tablename__ = "email_otp_requests"
+
+    email: Mapped[str] = mapped_column(String(180), nullable=False, index=True)
+    purpose: Mapped[str] = mapped_column(String(30), default="email_login", nullable=False)
+    code_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    provider: Mapped[str] = mapped_column(String(40), default="smtp", nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    max_attempts: Mapped[int] = mapped_column(Integer, default=5, nullable=False)
+    is_used: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+
 class PasswordResetToken(db.Model, UUIDPrimaryKeyMixin, TimestampMixin):
     __tablename__ = "password_reset_tokens"
 

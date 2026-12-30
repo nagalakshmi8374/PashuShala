@@ -1,5 +1,12 @@
+import json
 import logging
+import smtplib
+import ssl
+import urllib.error
+import urllib.parse
+import urllib.request
 from decimal import Decimal
+from email.message import EmailMessage
 from flask import current_app
 from app.providers.base import (
     BaseOTPProvider,
@@ -17,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 class MockOTPProvider(BaseOTPProvider):
-    """Development-only OTP provider. Never use in production."""
+    """Testing-only OTP provider. Never use in development/production."""
     name = "mock"
 
     def send_otp(self, mobile: str, code: str, purpose: str = "login") -> dict:
@@ -27,7 +34,73 @@ class MockOTPProvider(BaseOTPProvider):
             "is_mock": True,
             "delivered": True,
             "reference": make_ref("MOCKOTP"),
-            "debug_code": code if current_app.config.get("APP_ENV") != "production" else None,
+            "debug_code": code if current_app.config.get("APP_ENV") == "testing" else None,
+        }
+
+
+class MSG91OTPProvider(BaseOTPProvider):
+    """Live MSG91 SMS OTP provider for sending OTPs to registered Indian mobile numbers."""
+    name = "msg91"
+
+    def send_otp(self, mobile: str, code: str, purpose: str = "login") -> dict:
+        auth_key = (current_app.config.get("MSG91_AUTH_KEY") or "").strip()
+        template_id = (current_app.config.get("MSG91_TEMPLATE_ID") or "").strip()
+        sender_id = (current_app.config.get("MSG91_SENDER_ID") or "").strip()
+        base_url = (current_app.config.get("MSG91_OTP_URL") or "https://control.msg91.com/api/v5/otp").strip()
+
+        if not auth_key or not template_id:
+            raise RuntimeError(
+                "MSG91 OTP is not configured. Set MSG91_AUTH_KEY and MSG91_TEMPLATE_ID in backend/.env."
+            )
+
+        digits = "".join(ch for ch in str(mobile) if ch.isdigit())
+        if len(digits) == 10:
+            intl_mobile = f"91{digits}"
+        elif len(digits) == 12 and digits.startswith("91"):
+            intl_mobile = digits
+        else:
+            raise RuntimeError("Invalid Indian mobile number format for SMS OTP.")
+
+        params = {
+            "template_id": template_id,
+            "mobile": intl_mobile,
+            "otp": code,
+        }
+        if sender_id:
+            params["sender"] = sender_id
+        url = f"{base_url}?{urllib.parse.urlencode(params)}"
+
+        req = urllib.request.Request(
+            url,
+            data=json.dumps({"OTP": code}).encode("utf-8"),
+            headers={
+                "authkey": auth_key,
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                data = json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            logger.error("MSG91 OTP HTTP error %s for mobile ending %s: %s", exc.code, digits[-4:], body[:200])
+            raise RuntimeError("Failed to send OTP via MSG91 SMS gateway.") from exc
+        except Exception as exc:
+            logger.error("MSG91 OTP request failed for mobile ending %s: %s", digits[-4:], exc)
+            raise RuntimeError("Unable to reach MSG91 SMS gateway.") from exc
+
+        if str(data.get("type", "")).lower() != "success":
+            logger.error("MSG91 OTP rejected for mobile ending %s: %s", digits[-4:], str(data)[:200])
+            raise RuntimeError(data.get("message") or "MSG91 rejected the OTP delivery request.")
+
+        logger.info("[MSG91 OTP] Sent OTP to mobile ending %s purpose=%s ref=%s", digits[-4:], purpose, data.get("request_id"))
+        return {
+            "provider": self.name,
+            "is_mock": False,
+            "delivered": True,
+            "reference": data.get("request_id") or make_ref("MSG91"),
         }
 
 
@@ -37,6 +110,58 @@ class MockEmailProvider(BaseEmailProvider):
     def send_email(self, to_email: str, subject: str, body: str) -> dict:
         logger.info("[MOCK EMAIL] to=%s subject=%s", to_email, subject)
         return {"provider": self.name, "is_mock": True, "delivered": True, "reference": make_ref("MOCKMAIL")}
+
+
+class SMTPEmailProvider(BaseEmailProvider):
+    """Live SMTP email provider for sending email verification codes and notifications."""
+    name = "smtp"
+
+    def send_email(self, to_email: str, subject: str, body: str) -> dict:
+        host = (current_app.config.get("SMTP_HOST") or "").strip()
+        port = int(current_app.config.get("SMTP_PORT") or 587)
+        username = (current_app.config.get("SMTP_USERNAME") or "").strip()
+        password = current_app.config.get("SMTP_PASSWORD") or ""
+        use_tls = bool(current_app.config.get("SMTP_USE_TLS", True))
+        use_ssl = bool(current_app.config.get("SMTP_USE_SSL", False))
+        from_addr = (current_app.config.get("EMAIL_FROM") or username).strip()
+
+        if not host or not username or not password:
+            raise RuntimeError(
+                "SMTP email is not configured. Set SMTP_HOST, SMTP_USERNAME, and SMTP_PASSWORD in backend/.env."
+            )
+        if not from_addr or from_addr.endswith(".local"):
+            from_addr = username
+
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = from_addr
+        msg["To"] = to_email
+        msg.set_content(body)
+
+        try:
+            if use_ssl or port == 465:
+                context = ssl.create_default_context()
+                with smtplib.SMTP_SSL(host, port, timeout=15, context=context) as server:
+                    server.login(username, password)
+                    server.send_message(msg)
+            else:
+                with smtplib.SMTP(host, port, timeout=15) as server:
+                    server.ehlo()
+                    if use_tls:
+                        context = ssl.create_default_context()
+                        server.starttls(context=context)
+                        server.ehlo()
+                    server.login(username, password)
+                    server.send_message(msg)
+        except smtplib.SMTPAuthenticationError as exc:
+            logger.error("SMTP authentication failed for host=%s user=%s", host, username)
+            raise RuntimeError("SMTP authentication failed. Check SMTP_USERNAME and SMTP_PASSWORD (use an App Password for Gmail).") from exc
+        except Exception as exc:
+            logger.error("SMTP email delivery failed for host=%s: %s", host, exc)
+            raise RuntimeError("Failed to send verification email via SMTP server.") from exc
+
+        logger.info("[SMTP EMAIL] Sent email subject='%s' to %s", subject, to_email)
+        return {"provider": self.name, "is_mock": False, "delivered": True, "reference": make_ref("SMTPMAIL")}
 
 
 class MockSMSProvider(BaseSMSProvider):
@@ -244,17 +369,25 @@ class RazorpayRouteAdapter(BasePaymentProvider):
 
 
 def get_otp_provider() -> BaseOTPProvider:
-    name = current_app.config.get("OTP_PROVIDER", "mock").lower()
+    name = current_app.config.get("OTP_PROVIDER", "msg91").lower()
+    if name == "msg91":
+        return MSG91OTPProvider()
     if name == "mock":
+        if current_app.config.get("APP_ENV") == "production":
+            raise RuntimeError("Mock OTP provider is strictly forbidden in production.")
         return MockOTPProvider()
-    raise RuntimeError(f"OTP provider '{name}' is not configured with live credentials.")
+    raise RuntimeError(f"OTP provider '{name}' is not supported. Use 'msg91'.")
 
 
 def get_email_provider() -> BaseEmailProvider:
-    name = current_app.config.get("EMAIL_PROVIDER", "mock").lower()
+    name = current_app.config.get("EMAIL_PROVIDER", "smtp").lower()
+    if name == "smtp":
+        return SMTPEmailProvider()
     if name == "mock":
+        if current_app.config.get("APP_ENV") == "production":
+            raise RuntimeError("Mock email provider is strictly forbidden in production.")
         return MockEmailProvider()
-    raise RuntimeError(f"Email provider '{name}' is not configured with live credentials.")
+    raise RuntimeError(f"Email provider '{name}' is not supported. Use 'smtp'.")
 
 
 def get_sms_provider() -> BaseSMSProvider:

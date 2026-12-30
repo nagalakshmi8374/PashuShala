@@ -23,7 +23,6 @@ import {
   ShieldCheck,
   FolderTree,
   CheckSquare,
-  BadgePercent,
   RotateCcw,
   ShieldAlert,
   BarChart3,
@@ -71,7 +70,6 @@ import {
   AdminAnnouncementsPage,
   AdminAuditLogsPage,
   AdminCategoriesPage,
-  AdminCommissionsPage,
   AdminComplaintsPage,
   AdminFraudReportsPage,
   AdminListingsPage,
@@ -147,7 +145,6 @@ const ADMIN_NAV: SidebarItem[] = [
   { label: 'All Listings', to: '/admin/listings', icon: <Package className="h-4 w-4" />, end: true },
   { label: 'Orders', to: '/admin/orders', icon: <ShoppingBag className="h-4 w-4" /> },
   { label: 'Payments', to: '/admin/payments', icon: <CreditCard className="h-4 w-4" /> },
-  { label: 'Commissions (10%)', to: '/admin/commissions', icon: <BadgePercent className="h-4 w-4" /> },
   { label: 'Settlements', to: '/admin/settlements', icon: <Wallet className="h-4 w-4" /> },
   { label: 'Refunds', to: '/admin/refunds', icon: <RotateCcw className="h-4 w-4" /> },
   { label: 'Advertisements', to: '/admin/advertisements', icon: <Megaphone className="h-4 w-4" /> },
@@ -177,9 +174,9 @@ export default function App() {
       <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
       <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
       <Route path="/faq" element={<PublicLayout><FaqPage /></PublicLayout>} />
-      <Route path="/terms" element={<PublicLayout><PolicyPage title="Terms & Conditions" sections={[{ heading: 'Marketplace Role', body: 'FarmConnect connects buyers and sellers of legally permitted farm animals, livestock, poultry, and birds.' }, { heading: 'Commission', body: 'Eligible completed animal sales incur a fixed 10% platform commission. Sellers receive 90% before applicable statutory deductions.' }]} /></PublicLayout>} />
+      <Route path="/terms" element={<PublicLayout><PolicyPage title="Terms & Conditions" sections={[{ heading: 'Marketplace Role', body: 'FarmConnect connects buyers and sellers of legally permitted farm animals, livestock, poultry, and birds.' }]} /></PublicLayout>} />
       <Route path="/privacy" element={<PublicLayout><PolicyPage title="Privacy Policy" sections={[{ heading: 'Data Protection', body: 'Private contact numbers and exact farm collection addresses are shielded from public listings and shared only when authorized for confirmed transactions.' }]} /></PublicLayout>} />
-      <Route path="/refund-policy" element={<PublicLayout><PolicyPage title="Refund Policy" sections={[{ heading: 'Eligibility', body: 'Refund requests are reviewed by administrators with settlement-aware commission reversal. Duplicate refunds are blocked by idempotency keys.' }]} /></PublicLayout>} />
+      <Route path="/refund-policy" element={<PublicLayout><PolicyPage title="Refund Policy" sections={[{ heading: 'Eligibility', body: 'Refund requests are reviewed by administrators. Duplicate refunds are blocked by idempotency keys.' }]} /></PublicLayout>} />
       <Route path="/cancellation-policy" element={<PublicLayout><PolicyPage title="Cancellation Policy" sections={[{ heading: '₹500 Configurable Fee', body: 'Unpaid orders cancel at ₹0 fee. Failed payments and seller-caused cancellations never incur the fee. Eligible buyer-initiated cancellations after payment require explicit acceptance before confirmation.' }]} /></PublicLayout>} />
       <Route path="/animal-welfare" element={<PublicLayout><PolicyPage title="Animal Welfare & Prohibited Species Policy" sections={[{ heading: 'Permitted Species Only', body: 'Only legally permitted domesticated farm animals, livestock, poultry, and birds may be listed. Protected wildlife, animal fighting content, and fraudulent ownership claims are strictly prohibited.' }, { heading: 'Seller Responsibility', body: 'Sellers must disclose accurate information and comply with applicable Indian animal welfare and transport regulations.' }]} /></PublicLayout>} />
 
@@ -217,7 +214,7 @@ export default function App() {
       <Route path="/seller/purchase-requests" element={<ProtectedRoute roles={['seller', 'admin', 'super_admin']}><DashboardLayout role="seller" title="Incoming Purchase Requests" items={SELLER_NAV}><SellerRequestsPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/seller/orders" element={<ProtectedRoute roles={['seller', 'admin', 'super_admin']}><DashboardLayout role="seller" title="Seller Orders" items={SELLER_NAV}><SellerOrdersPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/seller/orders/:id" element={<ProtectedRoute roles={['seller', 'admin', 'super_admin']}><DashboardLayout role="seller" title="Manage Order" items={SELLER_NAV}><OrderDetailPage role="seller" /></DashboardLayout></ProtectedRoute>} />
-      <Route path="/seller/earnings" element={<ProtectedRoute roles={['seller', 'admin', 'super_admin']}><DashboardLayout role="seller" title="Earnings & Commission" items={SELLER_NAV}><SellerEarningsPage /></DashboardLayout></ProtectedRoute>} />
+      <Route path="/seller/earnings" element={<ProtectedRoute roles={['seller', 'admin', 'super_admin']}><DashboardLayout role="seller" title="Earnings" items={SELLER_NAV}><SellerEarningsPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/seller/settlements" element={<ProtectedRoute roles={['seller', 'admin', 'super_admin']}><DashboardLayout role="seller" title="Payments & Settlements" items={SELLER_NAV}><SellerSettlementsPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/seller/advertisements" element={<ProtectedRoute roles={['seller', 'admin', 'super_admin']}><DashboardLayout role="seller" title="Featured Advertisements" items={SELLER_NAV}><SellerAdsPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/seller/messages" element={<ProtectedRoute roles={['seller', 'admin', 'super_admin']}><DashboardLayout role="seller" title="Buyer Messages" items={SELLER_NAV}><MessagesPage role="seller" /></DashboardLayout></ProtectedRoute>} />
@@ -239,7 +236,6 @@ export default function App() {
       <Route path="/admin/orders" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Order Management" items={ADMIN_NAV}><AdminOrdersPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/admin/orders/:id" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Order Details" items={ADMIN_NAV}><OrderDetailPage role="admin" /></DashboardLayout></ProtectedRoute>} />
       <Route path="/admin/payments" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Payments & Reconciliation" items={ADMIN_NAV}><AdminPaymentsPage /></DashboardLayout></ProtectedRoute>} />
-      <Route path="/admin/commissions" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Commission Ledger (10%)" items={ADMIN_NAV}><AdminCommissionsPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/admin/settlements" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Seller Settlements" items={ADMIN_NAV}><AdminSettlementsPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/admin/refunds" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Refund Management" items={ADMIN_NAV}><AdminRefundsPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/admin/advertisements" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Advertisement Management" items={ADMIN_NAV}><AdminAdsPage /></DashboardLayout></ProtectedRoute>} />

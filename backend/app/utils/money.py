@@ -2,7 +2,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 TWO_PLACES = Decimal("0.01")
 FOUR_PLACES = Decimal("0.0001")
-DEFAULT_COMMISSION_RATE = Decimal("0.1000")
+DEFAULT_COMMISSION_RATE = Decimal("0.0000")
 DEFAULT_CURRENCY = "INR"
 
 

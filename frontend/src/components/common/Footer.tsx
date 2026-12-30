@@ -59,7 +59,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-10 pt-6 border-t border-green-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-green-200/80">
-          <p>© {new Date().getFullYear()} FarmConnect. All rights reserved. Fixed 10% platform commission on eligible sales.</p>
+          <p>© {new Date().getFullYear()} FarmConnect. All rights reserved.</p>
           <div className="flex items-center gap-2">
             <Globe className="h-4 w-4" aria-hidden="true" />
             <label htmlFor="footer-lang" className="sr-only">Language</label>
