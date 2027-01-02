@@ -111,6 +111,41 @@ All seeded accounts use password: `FarmConnect@2026` (development-only, flagged 
 | Seller (Pending) | `seller2@farmconnect.demo` | `9876543213` | Pending verification record for Admin queue |
 | Admin / Super Admin | `admin@farmconnect.demo` | `9876543200` | Full moderation & financial dashboard |
 
+## Git & GitHub Commands
+
+```bash
+# Check current branch and modified files
+git status
+git branch -a
+
+# View recent commits and changes
+git log --oneline -n 10
+git diff
+
+# Create or switch to a branch
+git checkout -b changes      # create new branch named "changes"
+git checkout changes         # switch to existing branch "changes"
+git checkout main            # switch to "main"
+
+# Pull latest changes from GitHub
+git pull origin main
+git pull origin changes
+
+# Stage, commit, and push to the "changes" branch
+git add .
+git commit -m "Describe your change"
+git push -u origin changes
+
+# Push using SSH directly (if HTTPS prompts for username/password)
+git push git@github.com:nagalakshmi8374/PashuShala.git changes
+git push git@github.com:nagalakshmi8374/PashuShala.git main
+
+# Discard uncommitted changes to a specific file
+git restore <file-path>
+```
+
+> **Security Note:** Never commit `backend/.env`, `*.db`, `backend/.venv/`, `frontend/node_modules/`, or `frontend/dist/` — they are already excluded by `.gitignore`. Always check `git status` before committing.
+
 ## Documentation Index
 
 - [Architecture](docs/architecture.md)
