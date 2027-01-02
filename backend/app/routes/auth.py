@@ -186,7 +186,7 @@ def request_otp():
         "is_mock": result.get("is_mock", False),
         "expires_in_minutes": current_app.config["OTP_EXPIRY_MINUTES"],
     }
-    if result.get("is_mock") and current_app.config.get("APP_ENV") == "testing":
+    if result.get("is_mock") and current_app.config.get("APP_ENV") != "production":
         payload["dev_otp"] = result.get("debug_code")
     return success_response(payload, message="OTP sent to your registered mobile number.")
 
@@ -292,7 +292,7 @@ def request_email_otp():
         "is_mock": result.get("is_mock", False),
         "expires_in_minutes": expiry_minutes,
     }
-    if result.get("is_mock") and current_app.config.get("APP_ENV") == "testing":
+    if result.get("is_mock") and current_app.config.get("APP_ENV") != "production":
         payload["dev_otp"] = otp_code
     return success_response(payload, message="Verification code sent to your registered email address.")
 

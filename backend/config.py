@@ -46,7 +46,7 @@ class BaseConfig:
     SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "Lax")
 
     # External Providers
-    OTP_PROVIDER = os.getenv("OTP_PROVIDER", "msg91")
+    OTP_PROVIDER = os.getenv("OTP_PROVIDER", "mock")
     OTP_PROVIDER_KEY = os.getenv("OTP_PROVIDER_KEY", "")
     MSG91_AUTH_KEY = os.getenv("MSG91_AUTH_KEY", "") or os.getenv("OTP_PROVIDER_KEY", "")
     MSG91_TEMPLATE_ID = os.getenv("MSG91_TEMPLATE_ID", "")
@@ -55,7 +55,7 @@ class BaseConfig:
     OTP_EXPIRY_MINUTES = int(os.getenv("OTP_EXPIRY_MINUTES", "10"))
     OTP_MAX_ATTEMPTS = int(os.getenv("OTP_MAX_ATTEMPTS", "5"))
 
-    EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "smtp")
+    EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "mock")
     EMAIL_PROVIDER_KEY = os.getenv("EMAIL_PROVIDER_KEY", "")
     EMAIL_FROM = os.getenv("EMAIL_FROM", "no-reply@farmconnect.local")
     SMTP_HOST = os.getenv("SMTP_HOST", "")

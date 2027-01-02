@@ -34,7 +34,7 @@ class MockOTPProvider(BaseOTPProvider):
             "is_mock": True,
             "delivered": True,
             "reference": make_ref("MOCKOTP"),
-            "debug_code": code if current_app.config.get("APP_ENV") == "testing" else None,
+            "debug_code": code if current_app.config.get("APP_ENV") != "production" else None,
         }
 
 

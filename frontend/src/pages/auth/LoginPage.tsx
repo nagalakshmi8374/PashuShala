@@ -22,11 +22,13 @@ export const LoginPage: React.FC = () => {
   const [mobile, setMobile] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
+  const [testMobileOtp, setTestMobileOtp] = useState<string | null>(null)
 
   // Email verification login
   const [email, setEmail] = useState('')
   const [emailOtpSent, setEmailOtpSent] = useState(false)
   const [emailOtp, setEmailOtp] = useState('')
+  const [testEmailOtp, setTestEmailOtp] = useState<string | null>(null)
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -60,9 +62,12 @@ export const LoginPage: React.FC = () => {
     setError('')
     setLoading(true)
     try {
-      await api.post('/auth/request-otp', { mobile, purpose: 'login' })
+      const res = await api.post('/auth/request-otp', { mobile, purpose: 'login' })
+      const devOtp = res.data.data?.dev_otp || null
       setOtpSent(true)
-      toast.success('OTP sent to your registered mobile number.')
+      setOtp('')
+      setTestMobileOtp(devOtp)
+      toast.success(devOtp ? 'Test OTP generated.' : 'OTP sent to your registered mobile number.')
     } catch (err) {
       setError(getApiError(err))
     } finally {
@@ -91,10 +96,12 @@ export const LoginPage: React.FC = () => {
     setError('')
     setLoading(true)
     try {
-      await api.post('/auth/request-email-otp', { email })
+      const res = await api.post('/auth/request-email-otp', { email })
+      const devOtp = res.data.data?.dev_otp || null
       setEmailOtpSent(true)
       setEmailOtp('')
-      toast.success('Verification code sent to your registered email address.')
+      setTestEmailOtp(devOtp)
+      toast.success(devOtp ? 'Test verification code generated.' : 'Verification code sent to your registered email address.')
     } catch (err) {
       setError(getApiError(err))
     } finally {
@@ -244,7 +251,14 @@ export const LoginPage: React.FC = () => {
                     autoComplete="tel"
                     required
                     value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
+                    onChange={(e) => {
+                      setMobile(e.target.value)
+                      if (otpSent) {
+                        setOtpSent(false)
+                        setOtp('')
+                        setTestMobileOtp(null)
+                      }
+                    }}
                     placeholder="9876543210"
                     className="fc-input"
                   />
@@ -253,6 +267,12 @@ export const LoginPage: React.FC = () => {
                   </button>
                 </div>
               </div>
+
+              {testMobileOtp && (
+                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+                  <strong>TEST SMS OTP:</strong> Your testing code is <code className="font-mono font-bold text-sm">{testMobileOtp}</code>
+                </div>
+              )}
 
               {otpSent && (
                 <div>
@@ -297,6 +317,7 @@ export const LoginPage: React.FC = () => {
                       if (emailOtpSent) {
                         setEmailOtpSent(false)
                         setEmailOtp('')
+                        setTestEmailOtp(null)
                       }
                     }}
                     placeholder="you@example.com"
@@ -312,6 +333,12 @@ export const LoginPage: React.FC = () => {
                   </button>
                 </div>
               </div>
+
+              {testEmailOtp && (
+                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+                  <strong>TEST EMAIL CODE:</strong> Your testing code is <code className="font-mono font-bold text-sm">{testEmailOtp}</code>
+                </div>
+              )}
 
               {emailOtpSent && (
                 <div>
