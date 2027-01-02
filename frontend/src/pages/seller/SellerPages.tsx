@@ -55,16 +55,16 @@ export const SellerOverviewPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Active Listings" value={m.active_listings} subtitle={`${m.pending_approval} pending approval`} icon={<Package className="h-5 w-5" />} />
-        <StatCard label="Open Requests" value={m.new_purchase_requests} subtitle={`${m.active_orders} active orders`} accent="amber" icon={<ClipboardList className="h-5 w-5" />} />
-        <StatCard label="Gross Sales" value={formatINR(m.gross_sales)} accent="blue" icon={<TrendingUp className="h-5 w-5" />} />
-        <StatCard label="Seller Earnings" value={formatINR(m.seller_earnings)} subtitle={`Pending payout: ${formatINR(m.pending_settlements)}`} accent="green" icon={<Wallet className="h-5 w-5" />} />
+        <StatCard label="Active Listings" value={m.active_listings} subtitle={`${m.pending_approval} pending approval`} icon={<Package className="h-5 w-5" />} to="/seller/listings" />
+        <StatCard label="Open Requests" value={m.new_purchase_requests} subtitle={`${m.active_orders} active orders`} accent="amber" icon={<ClipboardList className="h-5 w-5" />} to="/seller/purchase-requests" />
+        <StatCard label="Gross Sales" value={formatINR(m.gross_sales)} accent="blue" icon={<TrendingUp className="h-5 w-5" />} to="/seller/earnings" />
+        <StatCard label="Seller Earnings" value={formatINR(m.seller_earnings)} subtitle={`Pending payout: ${formatINR(m.pending_settlements)}`} accent="green" icon={<Wallet className="h-5 w-5" />} to="/seller/earnings" />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="Available Animals" value={m.available_animals} />
-        <StatCard label="Reserved" value={m.reserved_animals} accent="amber" />
-        <StatCard label="Sold" value={m.sold_animals} accent="earth" />
+        <StatCard label="Available Animals" value={m.available_animals} to="/seller/inventory" />
+        <StatCard label="Reserved" value={m.reserved_animals} accent="amber" to="/seller/inventory" />
+        <StatCard label="Sold" value={m.sold_animals} accent="earth" to="/seller/inventory" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

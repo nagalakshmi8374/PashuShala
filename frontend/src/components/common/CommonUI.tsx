@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import { AlertCircle, Inbox, Star, ShieldCheck, Loader2 } from 'lucide-react'
 import { formatINR, humanizeStatus } from '../../services/api'
 
@@ -134,15 +135,16 @@ export const StatCard: React.FC<{
   subtitle?: string
   icon?: React.ReactNode
   accent?: 'green' | 'amber' | 'blue' | 'earth'
-}> = ({ label, value, subtitle, icon, accent = 'green' }) => {
+  to?: string
+}> = ({ label, value, subtitle, icon, accent = 'green', to }) => {
   const accentMap = {
     green: 'bg-green-50 text-forest',
     amber: 'bg-amber-50 text-amber-800',
     blue: 'bg-blue-50 text-blue-800',
     earth: 'bg-orange-50 text-earth',
   }
-  return (
-    <div className="fc-card p-5 flex items-start justify-between gap-3">
+  const content = (
+    <>
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
         <p className="mt-1.5 text-2xl font-extrabold text-ink tracking-tight truncate">{value}</p>
@@ -153,8 +155,19 @@ export const StatCard: React.FC<{
           {icon}
         </div>
       )}
-    </div>
+    </>
   )
+  if (to) {
+    return (
+      <Link
+        to={to}
+        className="fc-card p-5 flex items-start justify-between gap-3 hover:border-agri/50 hover:shadow-soft transition cursor-pointer focus-visible:outline-forest"
+      >
+        {content}
+      </Link>
+    )
+  }
+  return <div className="fc-card p-5 flex items-start justify-between gap-3">{content}</div>
 }
 
 export const CommissionPreviewCard: React.FC<{ price: number | string; deliveryFee?: number | string }> = ({

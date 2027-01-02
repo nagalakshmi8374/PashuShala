@@ -35,10 +35,10 @@ export const BuyerOverviewPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Orders" value={m.total_orders} icon={<ShoppingBag className="h-5 w-5" />} />
-        <StatCard label="Pending Requests" value={m.pending_purchase_requests} accent="amber" icon={<ClipboardList className="h-5 w-5" />} />
-        <StatCard label="Completed Orders" value={m.completed_orders} accent="green" icon={<CheckCircle2 className="h-5 w-5" />} />
-        <StatCard label="Saved Wishlist" value={m.wishlist_count} accent="earth" icon={<Heart className="h-5 w-5" />} />
+        <StatCard label="Total Orders" value={m.total_orders} icon={<ShoppingBag className="h-5 w-5" />} to="/buyer/orders" />
+        <StatCard label="Pending Requests" value={m.pending_purchase_requests} accent="amber" icon={<ClipboardList className="h-5 w-5" />} to="/buyer/purchase-requests" />
+        <StatCard label="Completed Orders" value={m.completed_orders} accent="green" icon={<CheckCircle2 className="h-5 w-5" />} to="/buyer/orders" />
+        <StatCard label="Saved Wishlist" value={m.wishlist_count} accent="earth" icon={<Heart className="h-5 w-5" />} to="/buyer/wishlist" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

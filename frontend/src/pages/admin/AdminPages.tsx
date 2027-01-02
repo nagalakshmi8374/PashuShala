@@ -64,17 +64,17 @@ export const AdminOverviewPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Users" value={m.total_users} subtitle={`${m.total_buyers} buyers · ${m.total_sellers} sellers · ${m.dual_role_users} dual`} icon={<Users className="h-5 w-5" />} />
-        <StatCard label="Active Listings" value={m.active_listings} subtitle={`${m.pending_listing_approvals} pending approval`} accent="amber" icon={<Package className="h-5 w-5" />} />
-        <StatCard label="Total Orders" value={m.total_orders} subtitle={`${m.completed_orders} completed · ${m.payment_success_rate}% pay ok`} accent="blue" icon={<ShoppingBag className="h-5 w-5" />} />
-        <StatCard label="Gross Transaction Value" value={formatINR(m.gross_transaction_value)} accent="green" icon={<BadgePercent className="h-5 w-5" />} />
+        <StatCard label="Total Users" value={m.total_users} subtitle={`${m.total_buyers} buyers · ${m.total_sellers} sellers · ${m.dual_role_users} dual`} icon={<Users className="h-5 w-5" />} to="/admin/users" />
+        <StatCard label="Active Listings" value={m.active_listings} subtitle={`${m.pending_listing_approvals} pending approval`} accent="amber" icon={<Package className="h-5 w-5" />} to="/admin/listings" />
+        <StatCard label="Total Orders" value={m.total_orders} subtitle={`${m.completed_orders} completed · ${m.payment_success_rate}% pay ok`} accent="blue" icon={<ShoppingBag className="h-5 w-5" />} to="/admin/orders" />
+        <StatCard label="Gross Transaction Value" value={formatINR(m.gross_transaction_value)} accent="green" icon={<BadgePercent className="h-5 w-5" />} to="/admin/payments" />
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard label="Seller Payable" value={formatINR(m.seller_payable)} accent="green" icon={<Wallet className="h-5 w-5" />} />
-        <StatCard label="Pending Settlements" value={formatINR(m.pending_settlements)} accent="amber" />
-        <StatCard label="Pending Verifications" value={m.pending_seller_verifications} accent="earth" />
-        <StatCard label="Open Complaints / Fraud" value={`${m.open_complaints} / ${m.open_fraud_reports}`} accent="amber" icon={<AlertTriangle className="h-5 w-5" />} />
+        <StatCard label="Seller Payable" value={formatINR(m.seller_payable)} accent="green" icon={<Wallet className="h-5 w-5" />} to="/admin/settlements" />
+        <StatCard label="Pending Settlements" value={formatINR(m.pending_settlements)} accent="amber" to="/admin/settlements" />
+        <StatCard label="Pending Verifications" value={m.pending_seller_verifications} accent="earth" to="/admin/verifications" />
+        <StatCard label="Open Complaints / Fraud" value={`${m.open_complaints} / ${m.open_fraud_reports}`} accent="amber" icon={<AlertTriangle className="h-5 w-5" />} to="/admin/complaints" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
