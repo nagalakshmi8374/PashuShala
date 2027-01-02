@@ -4,19 +4,47 @@
 
 A full-stack Indian multi-vendor agricultural and livestock marketplace built with **React + TypeScript + Vite + Tailwind CSS** and **Python Flask + SQLAlchemy + Alembic + PostgreSQL/SQLite**.
 
-> **Development Mode Notice:** Local development runs with clearly labeled **Mock OTP** (`OTP_PROVIDER=mock`) and **Mock Payment** (`PAYMENT_PROVIDER=mock`, `PAYMENT_MODE=mock`) providers. Live production payments (Cashfree Easy Split or Razorpay Route) and SMS OTP require merchant approval, livestock-category verification, and production credentials. Production startup fails safely if mock providers or default secrets are configured.
+> **Development Mode Notice:** Local development runs with **Mock SMS OTP** (`OTP_PROVIDER=mock`), **Email Verification Login** (`EMAIL_PROVIDER=mock` or live `smtp`), and **Mock Payment** (`PAYMENT_PROVIDER=mock`, `PAYMENT_MODE=mock`) providers. Live production payments (Cashfree Easy Split or Razorpay Route) and SMS OTP (MSG91) require merchant approval and production credentials. Production startup fails safely if mock providers or default secrets are configured.
 
 ## Key Features
 
 - **Public Marketplace Website**: Hero search, category browsing, featured approved advertisements, dynamic animal/bird listings, multi-facet filtering, listing details with seller-provided health disclosures, FAQ, policies (Terms, Privacy, Refund, Cancellation, Animal Welfare), and multi-language switcher (English default, Telugu & Hindi scaffolds).
-- **Buyer / Consumer Dashboard (`/buyer`)**: Overview KPIs from DB, marketplace explorer, wishlist, cart with availability revalidation, purchase requests & price negotiation counter-offers, mock checkout, order tracking, payments history, messaging, notifications, reviews, complaints, and profile.
-- **Seller / Farmer Dashboard (`/seller`)**: Overview KPIs, 4-step listing creation wizard with image upload & live 10%/90% commission preview, listing management (submit/pause/resume), transaction-safe inventory management, incoming request acceptance & counter-offers, order fulfillment & handover confirmation, earnings charts, settlements ledger, featured advertisement requests, messaging, reviews, and farm profile + mock verification/payment onboarding.
-- **Admin Dashboard (`/admin`)**: Real-time DB analytics & Recharts charts, user management & suspension, seller verification queue, category management, listing moderation & suspension, orders, payments & reconciliation, 10% commission ledger, settlements, settlement-aware refunds with commission reversal, advertisement approvals & auto-expiry job, review moderation, complaints, fraud/welfare reports, announcements, CSV exports (formula-injection protected), platform settings, and audit logs.
-- **Dual-Role Accounts**: One account can activate both Buyer and Seller roles with server-side RBAC switching. Normal users can never escalate to `admin` or `super_admin`.
+- **Buyer / Consumer Dashboard (`/buyer`)**: Overview KPIs from DB, marketplace explorer, wishlist, cart with availability revalidation, purchase requests & price negotiation counter-offers, mock checkout, order tracking, payments history, messaging, notifications, reviews, complaints, and profile (accessible from the top-right username).
+- **Seller / Farmer Dashboard (`/seller`)**: Overview KPIs, 4-step listing creation wizard with image upload, listing management (submit/pause/resume), transaction-safe inventory management, incoming request acceptance & counter-offers, order fulfillment & handover confirmation, earnings charts, settlements ledger, featured advertisement requests, messaging, reviews, and farm profile + mock verification/payment onboarding.
+- **Admin Dashboard (`/admin`)**: Real-time DB analytics & Recharts charts, user management & suspension, seller verification queue, category management, listing moderation & suspension, orders, payments & reconciliation, settlements, refunds, advertisement approvals & auto-expiry job, review moderation, complaints, fraud/welfare reports, announcements, CSV exports (formula-injection protected), platform settings, audit logs, and profile (`/admin/profile`).
+- **Dual-Role Accounts**: One account can hold both Buyer and Seller roles with server-side RBAC switching (the sidebar role switcher is shown only for dual-role users). Normal users can never escalate to `admin` or `super_admin`.
 
-## Quick Start Commands
+## Quick Start & Run Commands
 
-### 1. Backend Setup
+### 1. Database Setup (Choose One)
+
+- **Option A — Local SQLite (default, zero setup):**
+  Set in `backend/.env`:
+  ```env
+  DATABASE_URL=sqlite:///farmconnect_dev.db
+  ```
+  Tables (including `email_otp_requests`) and demo seed data are created automatically when you run `python run.py` (stored at `backend/instance/farmconnect_dev.db`).
+
+- **Option B — Neon PostgreSQL (recommended for cloud):**
+  1. Create a project at [console.neon.tech](https://console.neon.tech) and copy your connection string (`?sslmode=require`).
+  2. Set it in `backend/.env`:
+     ```env
+     DATABASE_URL=postgresql://<user>:<password>@<endpoint>.neon.tech/<dbname>?sslmode=require
+     ```
+  3. Apply migrations and create tables:
+     ```bash
+     cd backend
+     source .venv/bin/activate
+     FLASK_APP=app:create_app flask db upgrade
+     ```
+
+- **Option C — Local PostgreSQL via Docker Compose:**
+  ```bash
+  docker compose up -d postgres
+  ```
+  *(Or run the full stack with `docker compose up --build`.)*
+
+### 2. Backend Setup & Run
 
 ```bash
 cd backend
@@ -25,16 +53,22 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp ../.env.example .env
 
-# Run database migrations (PostgreSQL or SQLite)
+# Run migrations (required for PostgreSQL/Neon)
 FLASK_APP=app:create_app flask db upgrade
 
-# Run development server (auto-creates tables & seeds demo data in dev mode)
+# Start the Flask backend server (auto-creates missing tables & seeds demo data in dev)
 python run.py
 ```
 
-Backend runs at `http://localhost:5000` (health check: `GET /api/v1/health`).
+Backend runs at `http://127.0.0.1:5000` (health check: `GET /api/v1/health`).
 
-### 2. Frontend Setup
+> **Environment Variables (`backend/.env`):**
+> - **Email OTP (real SMTP):** Set `EMAIL_PROVIDER=smtp`, `EMAIL_FROM`, `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USERNAME`, `SMTP_PASSWORD` (use a Gmail App Password), `SMTP_USE_TLS=true`. For local testing without SMTP, keep `EMAIL_PROVIDER=mock`.
+> - **SMS OTP:** Keep `OTP_PROVIDER=mock` for local testing, or set `OTP_PROVIDER=msg91` with `MSG91_AUTH_KEY` and `MSG91_TEMPLATE_ID` for live SMS delivery.
+
+### 3. Frontend Setup & Run
+
+Open a second terminal:
 
 ```bash
 cd frontend
@@ -44,22 +78,22 @@ npm run dev
 
 Frontend runs at `http://localhost:5173` (proxies `/api` to `http://127.0.0.1:5000`).
 
-### 3. Production Frontend Build & Type Check
+### 4. Production Frontend Build & Type Check
 
 ```bash
 cd frontend
-npx tsc --noEmit
+npm run typecheck
 npm run build
 ```
 
-### 4. Automated Backend Tests
+### 5. Automated Backend Tests
 
 ```bash
 cd backend
 .venv/bin/python -m pytest -v
 ```
 
-### 5. Docker Compose (PostgreSQL 16 + Flask + React/Nginx)
+### 6. Full Stack with Docker Compose (PostgreSQL 16 + Flask + React/Nginx)
 
 ```bash
 docker compose up --build
