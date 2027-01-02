@@ -147,7 +147,13 @@ export const Navbar: React.FC = () => {
                         <LayoutDashboard className="h-4 w-4 text-forest" /> Dashboard
                       </Link>
                       <Link
-                        to={activeRole === 'seller' ? '/seller/profile' : '/buyer/profile'}
+                        to={
+                          activeRole === 'admin' || activeRole === 'super_admin'
+                            ? '/admin/profile'
+                            : activeRole === 'seller'
+                            ? '/seller/profile'
+                            : '/buyer/profile'
+                        }
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2.5 px-4 py-2 text-sm text-ink hover:bg-green-50"
                       >

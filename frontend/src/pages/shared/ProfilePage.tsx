@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { StatusBadge, VerifiedBadge, LoadingSkeleton } from '../../components/common/CommonUI'
 
-export const ProfilePage: React.FC<{ role: 'buyer' | 'seller' }> = ({ role }) => {
+export const ProfilePage: React.FC<{ role: 'buyer' | 'seller' | 'admin' }> = ({ role }) => {
   const { refreshUser } = useAuth()
   const toast = useToast()
 

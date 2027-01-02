@@ -246,6 +246,7 @@ export default function App() {
       <Route path="/admin/analytics" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Marketplace Analytics" items={ADMIN_NAV}><AdminOverviewPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/admin/reports" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Export CSV Reports" items={ADMIN_NAV}><AdminReportsPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/admin/settings" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Platform Settings" items={ADMIN_NAV}><AdminSettingsPage /></DashboardLayout></ProtectedRoute>} />
+      <Route path="/admin/profile" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Profile & Account" items={ADMIN_NAV}><ProfilePage role="admin" /></DashboardLayout></ProtectedRoute>} />
       <Route path="/admin/audit-logs" element={<ProtectedRoute roles={['admin', 'super_admin']}><DashboardLayout role="admin" title="Audit Logs" items={ADMIN_NAV}><AdminAuditLogsPage /></DashboardLayout></ProtectedRoute>} />
 
       {/* System Routes */}

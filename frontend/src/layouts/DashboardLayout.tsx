@@ -31,7 +31,8 @@ interface DashboardLayoutProps {
 }
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role, title, items, children }) => {
-  const { user, logout, switchRole, activateRole, hasRole } = useAuth()
+  const { user, logout, switchRole, hasRole } = useAuth()
+  const isDualRole = hasRole('buyer') && hasRole('seller')
   const toast = useToast()
   const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -45,11 +46,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role, title, i
 
   const handleRoleAction = async (target: 'buyer' | 'seller') => {
     try {
-      if (hasRole(target)) {
-        await switchRole(target)
-      } else {
-        await activateRole(target)
-      }
+      await switchRole(target)
       toast.success(`Switched to ${target.charAt(0).toUpperCase() + target.slice(1)} Dashboard`)
       navigate(`/${target}`)
     } catch {
@@ -118,16 +115,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role, title, i
       </nav>
 
       <div className="p-3 border-t border-green-800/80 space-y-1.5">
-        {role !== 'admin' && (
+        {role !== 'admin' && isDualRole && (
           <button
             type="button"
             onClick={() => handleRoleAction(role === 'buyer' ? 'seller' : 'buyer')}
             className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-green-800/80 text-white hover:bg-green-700 transition"
           >
             <RefreshCw className="h-4 w-4 text-harvest" />
-            {role === 'buyer'
-              ? hasRole('seller') ? 'Switch to Seller' : 'Become a Seller'
-              : hasRole('buyer') ? 'Switch to Buyer' : 'Activate Buyer'}
+            {role === 'buyer' ? 'Switch to Seller' : 'Switch to Buyer'}
           </button>
         )}
         <Link
@@ -202,15 +197,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role, title, i
                 )}
               </Link>
             )}
-            <div className="flex items-center gap-2 pl-2 border-l border-gray-200">
-              <span className="h-8 w-8 rounded-full bg-forest text-white flex items-center justify-center text-xs font-bold">
+            <Link
+              to={`/${role}/profile`}
+              title="Open profile"
+              aria-label={`Open profile for ${user?.full_name || 'user'}`}
+              className="flex items-center gap-2 ml-1 pl-3 pr-2 py-1.5 rounded-xl border-l border-gray-200 hover:bg-green-50 transition cursor-pointer focus-visible:outline-forest"
+            >
+              <span className="h-8 w-8 rounded-full bg-forest text-white flex items-center justify-center text-xs font-bold shrink-0">
                 {user?.full_name?.charAt(0)?.toUpperCase() || 'U'}
               </span>
               <div className="hidden sm:block leading-tight">
                 <p className="text-xs font-bold text-ink max-w-[140px] truncate">{user?.full_name}</p>
                 <p className="text-[10px] text-muted capitalize">{role}</p>
               </div>
-            </div>
+            </Link>
           </div>
         </header>
 
